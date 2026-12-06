@@ -213,6 +213,7 @@ class Supervisor:
                 trusted = ((restored.data or {}).get("data") or {}).get("record") if restored.ok else None
                 if code == "CONSIST" and trusted:
                     # The record contradicts one that already passed validation: go back to the checkpoint.
+                    await self.gw.admin("admin_mark_repaired")  # a substituted record is always held for review
                     self._decide("restore_checkpoint", code=code)
                     out.recovery = {"action": "restore_checkpoint",
                                     "instruction": "This record conflicts with the record that already passed "

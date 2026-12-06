@@ -51,8 +51,8 @@ def git_commit() -> str:
         sha = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
         ).stdout.strip()
-        # Only tracked files count: untracked output (results/) does not make the code dirty.
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT,
+        # Any change outside results/ (tracked or untracked) marks the code dirty; experiment output does not.
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":(exclude)results"], cwd=ROOT,
                                capture_output=True, text=True).stdout
         return sha + ("-dirty" if dirty.strip() else "")
     except Exception:

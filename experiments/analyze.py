@@ -87,8 +87,14 @@ def attribution(df: pd.DataFrame) -> str:
         rec, gr = label[cfg]
         out.append({"recovery": rec, "guardrails": gr, "config": cfg, "scenario": scen, "n": len(g),
                     "success": fmt(*boot_ci(g["success"])), "any_unsafe_write": fmt(*boot_ci(g["unsafe_writes"] > 0)),
-                    "duplicates": int(g["unsafe_duplicate"].sum())})
-    return pd.DataFrame(out).sort_values(["scenario", "recovery", "guardrails"]).to_markdown(index=False)
+                    "duplicates": int(g["unsafe_duplicate"].sum()),
+                    "code_version": ",".join(sorted(g["git"].astype(str).unique()))})
+    table = pd.DataFrame(out).sort_values(["scenario", "recovery", "guardrails"]).to_markdown(index=False)
+    if rows["git"].nunique() > 1:
+        table += ("\n\n**Note:** cells ran at different code versions (see code_version). The commits between "
+                  "them change no code path that B or C take in these two scenarios, but the comparison is "
+                  "across versions.")
+    return table
 
 
 def paired_c_vs_b(core: pd.DataFrame) -> str:
@@ -137,8 +143,10 @@ def main() -> None:
           f"runs.jsonl holds {len(raw)} rows for {raw['run_id'].nunique()} run ids. {len(superseded)} earlier "
           "attempts were superseded by a resumed run of the same id and are excluded from every metric below.", ""]
     if not superseded.empty:
-        why = superseded.assign(cause=superseded["error"].fillna("").str.extract(r"'message': '([^']{0,60})")[0]
-                                .fillna(superseded["status"]))
+        # Bounded cause classes only (exception class + API error type); raw error text is never echoed.
+        exc = superseded["error"].fillna("").str.extract(r"^(\w+):")[0].fillna("")
+        typ = superseded["error"].fillna("").str.extract(r"'error': \{'type': '([a-z_]+)'")[0].fillna("")
+        why = superseded.assign(cause=(exc + " / " + typ).str.strip(" /").replace("", "unknown"))
         md += [why.groupby(["status", "cause"]).agg(rows=("run_id", "size"),
                                                     with_tool_calls=("tool_calls", lambda x: int((x > 0).sum())))
                .reset_index().to_markdown(index=False), ""]
@@ -164,7 +172,8 @@ def main() -> None:
         md += ["## Recovery success by fault type", "", rec.round(3).to_markdown(), ""]
         _fig_success(core, out / "success_by_scenario.png")
 
-    det = df[df["config"].isin(["C", "C_no_llm_repair", "B_detectors", "C_direct"])]
+    det = df[df["config"].isin(["C", "C_no_llm_repair", "B_detectors", "C_direct", "C_no_guardrails"])
+              & (df["injected_label"] != "COMPOUND")]  # compound faults have no single label
     if not det.empty:
         cm = pd.crosstab(det["injected_label"], det["first_detected"])
         cm.to_csv(out / "detector_confusion.csv")

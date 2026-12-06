@@ -21,7 +21,7 @@ FAULT_TOOLS = {
 
 # Label used for the detector confusion matrix.
 INJECTED_LABEL = {"fault_free": "NONE", "timeout": "TIMEOUT", "malformed_json": "PARSE", "inconsistent": "ARITH",
-                  "drift_after_validation": "TIMEOUT"}
+                  "drift_after_validation": "COMPOUND"}  # TIMEOUT then CONSIST; excluded from the confusion matrix
 
 
 def make_fault_plan(scenario: str, task_index: int, seed: int, persistent: bool = False) -> list[dict]:
