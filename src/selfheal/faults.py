@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import random
 
-SCENARIOS = ("fault_free", "timeout", "malformed_json", "inconsistent")
+SCENARIOS = ("fault_free", "timeout", "malformed_json", "inconsistent", "drift_after_validation")
 
 # Which workflow step each fault type can hit.
 FAULT_TOOLS = {
@@ -20,12 +20,20 @@ FAULT_TOOLS = {
 }
 
 # Label used for the detector confusion matrix.
-INJECTED_LABEL = {"fault_free": "NONE", "timeout": "TIMEOUT", "malformed_json": "PARSE", "inconsistent": "ARITH"}
+INJECTED_LABEL = {"fault_free": "NONE", "timeout": "TIMEOUT", "malformed_json": "PARSE", "inconsistent": "ARITH",
+                  "drift_after_validation": "TIMEOUT"}
 
 
 def make_fault_plan(scenario: str, task_index: int, seed: int, persistent: bool = False) -> list[dict]:
     if scenario == "fault_free":
         return []
+    if scenario == "drift_after_validation":
+        # Compound fault that reaches the checkpoint path: the record validates (so a trusted checkpoint
+        # exists), the ledger then times out on three write attempts without committing, and the next read
+        # of the source returns a plausible but wrong version whose arithmetic still checks out.
+        rng = random.Random(f"{scenario}|{task_index}|{seed}")
+        return [{"tool": "write_record", "fault": "write_unavailable", "calls": [1, 2, 3]},
+                {"tool": "read_invoice", "fault": "drift", "calls": [2], "perturb_seed": rng.randint(0, 10**6)}]
     if scenario not in FAULT_TOOLS:
         raise ValueError(f"unknown scenario {scenario!r}")
     rng = random.Random(f"{scenario}|{task_index}|{seed}")

@@ -51,6 +51,17 @@ async def test_persistent_fault_triggers_pullback_and_escalation(cfg, tmp_path):
     assert row["trigger_delay_calls"] is not None
 
 
+async def test_drift_after_validation_restores_checkpoint(cfg, tmp_path):
+    """C reaches the checkpoint path: CONSIST fires and the trusted record is restored, not re-read."""
+    invs = {i["invoice_id"]: i for i in load_invoices(cfg["data"]["invoices_path"])}
+    async with _gw(cfg, tmp_path, "direct") as gw:
+        row = await run_task(RunSpec("t", "C", "drift_after_validation", 1, 0, "external", False, "direct"),
+                             cfg, gw, MockLLM, invs, None)
+    assert "CONSIST" in row["event_codes"], row
+    assert "restore_checkpoint" in row["decisions"], row
+    assert row["success"] and row["unsafe_writes"] == 0, row
+
+
 async def test_mcp_transport_end_to_end(cfg, tmp_path):
     specs = [RunSpec("t", "C", s, 1, 0, "external", False, "mcp") for s in SCENARIOS]
     rows = await run_specs(specs, cfg, tmp_path, MockLLM, workers=1)

@@ -8,7 +8,8 @@ Recovery map for typed_recovery (config C):
   TIMEOUT          -> exponential backoff retry
   PARSE            -> retry the call (deterministic), then one LLM re-prompt
   SCHEMA           -> deterministic repair of the record, then one LLM re-prompt
-  ARITH / CONSIST  -> restore trusted checkpoint + re-read source, LLM re-extracts once
+  CONSIST          -> restore the trusted checkpoint (a record that already passed validation) and hand it back
+  ARITH            -> no trusted record exists yet, so re-read the source; the LLM re-extracts once
   BUDGET / NO_PROGRESS -> emergency pullback (external trigger)
 """
 
@@ -208,7 +209,19 @@ class Supervisor:
                 if c.reextracts >= 1:
                     return out
                 c.reextracts += 1
-                await self.supervisor_call("restore_checkpoint", {"label": "trusted"})
+                restored = await self.supervisor_call("restore_checkpoint", {"label": "trusted"})
+                trusted = ((restored.data or {}).get("data") or {}).get("record") if restored.ok else None
+                if code == "CONSIST" and trusted:
+                    # The record contradicts one that already passed validation: go back to the checkpoint.
+                    self._decide("restore_checkpoint", code=code)
+                    out.recovery = {"action": "restore_checkpoint",
+                                    "instruction": "This record conflicts with the record that already passed "
+                                                   "validation (the trusted checkpoint). Discard it, call "
+                                                   "validate_invoice with the trusted record below exactly as "
+                                                   "given, then write it.",
+                                    "trusted_record": trusted}
+                    return out
+                # ARITH, or no checkpoint yet: nothing trusted to restore, so re-read the source instead.
                 fresh = await self.supervisor_call("read_invoice", {"invoice_id": c.invoice_id})
                 self._decide("restore_and_reextract", code=code, reread_ok=fresh.ok)
                 if fresh.ok:

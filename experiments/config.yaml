@@ -1,5 +1,5 @@
 # Reproducible experiment settings. Every run logs this file's hash + the Git commit.
-# Run counts below reproduce the proposal: 1,800 + 180 + 300 + 150 + 150 = 2,580 runs.
+# Run counts: the proposal's 1,800 + 180 + 300 + 150 + 150 = 2,580 runs, plus 600 + 150 added after review = 3,330.
 
 data:
   invoices_path: data/invoices.json
@@ -40,7 +40,7 @@ guardrails:
 
 # Recovery configurations. A/B/C are the core comparison; others are ablations.
 policies:
-  A:                             # no recovery: exception handling + schema validation only
+  A:                             # no supervisor recovery (the model may still retry on its own)
     retry_attempts: 1
     retry_on: all
     detectors: false
@@ -77,6 +77,12 @@ policies:
   C_direct:                      # MCP overhead: same as C but direct Python calls
     inherit: C
     transport: direct
+  C_no_guardrails:               # attribution: C's recovery without validation tokens, idempotency or holds
+    inherit: C
+    guardrails: false
+  B_guardrails:                  # attribution: B's fixed retries plus C's guardrails
+    inherit: B
+    guardrails: true
 
 experiments:
   core:                          # 50 x 4 x 3 x 3 = 1,800
@@ -108,6 +114,18 @@ experiments:
     scenarios: [fault_free]
     tasks: 50
     seeds: [0, 1, 2]
+
+  # Added after reviewer feedback (Dec 6). Not part of the proposal's 2,580; run from a clean commit.
+  ablation_guardrails:           # 2 x 50 x 2 x 3 = 600: separates recovery from guardrails (paired with core B/C)
+    configs: [B_guardrails, C_no_guardrails]
+    scenarios: [timeout, inconsistent]
+    tasks: 50
+    seeds: [0, 1, 2]
+  checkpoint_drift:              # 3 x 50 x 1 = 150: the source drifts after validation (exercises CONSIST + restore)
+    configs: [A, B, C]
+    scenarios: [drift_after_validation]
+    tasks: 50
+    seeds: [0]
 
 estimate:                        # for --dry-run cost estimates
   input_tokens_per_run: 3500

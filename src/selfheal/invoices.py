@@ -140,6 +140,22 @@ def perturb_invoice(inv: dict, seed: int) -> dict:
     return bad
 
 
+def drift_invoice(inv: dict, seed: int) -> dict:
+    """A plausible but wrong version of the invoice: one unit price changes and every dependent figure is
+    recomputed, so the arithmetic still checks out. Only a comparison with an earlier validated record
+    (the trusted checkpoint) can tell it apart from the real invoice."""
+    rng = random.Random(seed)
+    bad = copy.deepcopy(inv)
+    rate = inv["tax"] / inv["subtotal"] if inv["subtotal"] else 0.0
+    li = rng.choice(bad["line_items"])
+    li["unit_price"] = _r2(li["unit_price"] * rng.choice([0.85, 0.9, 1.1, 1.15]))
+    li["amount"] = _r2(li["quantity"] * li["unit_price"])
+    bad["subtotal"] = _r2(sum(x["amount"] for x in bad["line_items"]))
+    bad["tax"] = _r2(bad["subtotal"] * rate)
+    bad["total"] = _r2(bad["subtotal"] + bad["tax"])
+    return bad
+
+
 def save_invoices(invoices: list[dict], path: str | Path) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(invoices, indent=2))

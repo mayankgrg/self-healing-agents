@@ -22,6 +22,14 @@ def test_perturbation_breaks_arithmetic():
     assert arithmetic_errors(ground_truth(perturb_invoice(inv, 42)))
 
 
+def test_drift_keeps_arithmetic_but_changes_record():
+    from selfheal.invoices import drift_invoice
+
+    for i, inv in enumerate(generate_invoices(20, 7)):
+        d = ground_truth(drift_invoice(inv, i))
+        assert not arithmetic_errors(d) and not records_equal(d, ground_truth(inv))
+
+
 def test_precedence():
     assert EventBus.top([Event("ARITH", "x"), Event("TIMEOUT", "x"), Event("NO_PROGRESS", "m")]) == "TIMEOUT"
     assert EventBus.top([Event("CONSIST", "x"), Event("SCHEMA", "x")]) == "SCHEMA"
@@ -43,8 +51,9 @@ def test_fault_plan_deterministic_and_persistent():
 def test_matrix_counts_match_proposal(cfg):
     counts = {e: len(build_runs(cfg, e)) for e in cfg["experiments"]}
     assert counts == {"core": 1800, "trigger_source": 180, "ablation_no_llm_repair": 300,
-                      "ablation_b_detectors": 150, "mcp_overhead": 150}
-    assert len(build_runs(cfg, "all")) == 2580
+                      "ablation_b_detectors": 150, "mcp_overhead": 150,
+                      "ablation_guardrails": 600, "checkpoint_drift": 150}
+    assert len(build_runs(cfg, "all")) == 3330
 
 
 def test_deterministic_repair():

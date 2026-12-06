@@ -23,7 +23,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from .invoices import load_invoices, perturb_invoice, render_document
+from .invoices import drift_invoice, load_invoices, perturb_invoice, render_document
 from .schema import InvoiceRecord, arithmetic_errors, canonical
 
 
@@ -157,6 +157,8 @@ class ToolService:
             time.sleep(self.timeout_delay_s)
         if kind == "inconsistent":
             inv = perturb_invoice(inv, fault.get("perturb_seed", 0))
+        if kind == "drift":
+            inv = drift_invoice(inv, fault.get("perturb_seed", 0))
         text = ok(invoice_id=invoice_id, document=render_document(inv))
         if kind == "malformed_json":
             text = text[: len(text) // 2]
@@ -200,6 +202,9 @@ class ToolService:
     def write_record(self, record: dict, validation_token: str | None = None,
                      idempotency_key: str | None = None) -> str:
         r, fault = self._enter("write_record")
+        if fault and fault["fault"] == "write_unavailable":
+            time.sleep(self.timeout_delay_s)  # ledger unavailable: the caller times out and nothing is committed
+            return err("UNAVAILABLE", "ledger unavailable; nothing was written")
         try:
             d = InvoiceRecord.model_validate(record).model_dump()
         except ValidationError as e:

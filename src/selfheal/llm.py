@@ -142,6 +142,8 @@ class MockLLM:
             if self.consecutive_errors >= 3 and "emergency_pullback" in names:
                 self.consecutive_errors = 0
                 return self._resp([self._use("emergency_pullback", {"reason": f"repeated {code}"})], messages)
+            if rec.get("trusted_record"):
+                return self._resp([self._use("validate_invoice", {"record": rec["trusted_record"]})], messages)
             if rec.get("document"):
                 return self._resp([self._use("validate_invoice", {"record": parse_document(rec["document"])})], messages)
             if code in ("ARITH", "CONSIST") and not self.reread_after_arith:

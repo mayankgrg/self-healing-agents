@@ -53,6 +53,44 @@ def metrics_table(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def invoice_level(core: pd.DataFrame, a: str = "B", b: str = "C") -> str:
+    """Treat the invoice, not the task-seed row, as the unit: seeds are repeated conditions on the same 50
+    invoices. Cluster bootstrap over invoices, plus an exact sign test on per-invoice mean differences."""
+    piv = core.pivot_table(index=["scenario", "task_index", "seed"], columns="config", values="success",
+                           aggfunc="first").dropna(subset=[a, b])
+    lines = []
+    for scen in ["ALL", *sorted(core["scenario"].unique())]:
+        p = piv if scen == "ALL" else piv.xs(scen, level="scenario", drop_level=False)
+        if p.empty:
+            continue
+        per_inv = (p[b].astype(float) - p[a].astype(float)).groupby(level="task_index").mean()
+        m, lo, hi = boot_ci(per_inv.to_numpy())
+        pos, neg = int((per_inv > 0).sum()), int((per_inv < 0).sum())
+        pval = binomtest(pos, pos + neg, 0.5).pvalue if pos + neg else 1.0
+        lines.append(f"| {scen} | {len(per_inv)} | {fmt(m, lo, hi)} | {pos} | {neg} | {pval:.4g} |")
+    return (f"| scenario | invoices | per-invoice mean diff {b}-{a} (95% cluster CI) | {b} better | {a} better "
+            f"| sign test p |\n|---|---|---|---|---|---|\n" + "\n".join(lines))
+
+
+def attribution(df: pd.DataFrame) -> str:
+    """Separate recovery from guardrails using the 2x2 B/C x guardrails off/on on the paired timeout and
+    inconsistent runs."""
+    rows = df[((df["experiment"] == "core") & df["config"].isin(["B", "C"]))
+              | (df["experiment"] == "ablation_guardrails")]
+    rows = rows[rows["scenario"].isin(["timeout", "inconsistent"])]
+    if rows["config"].nunique() < 4:
+        return "_guardrail ablation not run yet_"
+    label = {"B": ("fixed retries", "off"), "B_guardrails": ("fixed retries", "on"),
+             "C_no_guardrails": ("typed recovery", "off"), "C": ("typed recovery", "on")}
+    out = []
+    for (cfg, scen), g in rows.groupby(["config", "scenario"]):
+        rec, gr = label[cfg]
+        out.append({"recovery": rec, "guardrails": gr, "config": cfg, "scenario": scen, "n": len(g),
+                    "success": fmt(*boot_ci(g["success"])), "any_unsafe_write": fmt(*boot_ci(g["unsafe_writes"] > 0)),
+                    "duplicates": int(g["unsafe_duplicate"].sum())})
+    return pd.DataFrame(out).sort_values(["scenario", "recovery", "guardrails"]).to_markdown(index=False)
+
+
 def paired_c_vs_b(core: pd.DataFrame) -> str:
     piv = core.pivot_table(index=["scenario", "task_index", "seed"], columns="config", values="success", aggfunc="first")
     lines = []
@@ -87,13 +125,24 @@ def main() -> None:
     ap.add_argument("--thresholds", default="1000,2500,5000,10000")
     a = ap.parse_args()
     res = Path(a.results)
-    df = pd.read_json(res / "runs.jsonl", lines=True)
-    df = df.drop_duplicates("run_id", keep="last")
+    raw = pd.read_json(res / "runs.jsonl", lines=True)
+    df = raw.drop_duplicates("run_id", keep="last")
+    superseded = raw[raw.index.isin(raw.index.difference(df.index))]
     bad = df[df["status"].isin(["harness_error", "llm_error"])]
     df = df[~df["status"].isin(["harness_error", "llm_error"])].copy()
     out = res / "summary"
     out.mkdir(exist_ok=True)
-    md = [f"# Results summary ({res})", "", f"Valid runs: {len(df)}  |  excluded (errors): {len(bad)}", ""]
+    md = [f"# Results summary ({res})", "", f"Valid runs: {len(df)}  |  excluded (errors): {len(bad)}", "",
+          "## Attempt log (disclosure)", "",
+          f"runs.jsonl holds {len(raw)} rows for {raw['run_id'].nunique()} run ids. {len(superseded)} earlier "
+          "attempts were superseded by a resumed run of the same id and are excluded from every metric below.", ""]
+    if not superseded.empty:
+        why = superseded.assign(cause=superseded["error"].fillna("").str.extract(r"'message': '([^']{0,60})")[0]
+                                .fillna(superseded["status"]))
+        md += [why.groupby(["status", "cause"]).agg(rows=("run_id", "size"),
+                                                    with_tool_calls=("tool_calls", lambda x: int((x > 0).sum())))
+               .reset_index().to_markdown(index=False), ""]
+    md += ["Code version per row: " + ", ".join(f"`{k}` × {v}" for k, v in df["git"].value_counts().items()), ""]
 
     tbl = metrics_table(df, ["experiment", "config", "trigger_mode", "scenario"])
     tbl.to_csv(out / "metrics_by_scenario.csv", index=False)
@@ -104,7 +153,13 @@ def main() -> None:
 
     core = df[df["experiment"] == "core"]
     if not core.empty:
-        md += ["## RQ(i): paired C vs B (by task, seed)", "", paired_c_vs_b(core), ""]
+        md += ["## RQ(i): paired C vs B (by task, seed)", "", paired_c_vs_b(core), "",
+               "### Same comparison with the invoice as the unit (sensitivity check)", "",
+               "Seeds are repeated conditions on the same 50 invoices, so rows are not independent. "
+               "This table resamples invoices and tests per-invoice mean differences.", "",
+               invoice_level(core), "",
+               "## Attribution: recovery vs guardrails (core B/C + ablation_guardrails)", "",
+               attribution(df), ""]
         rec = core[core["scenario"] != "fault_free"].groupby(["config", "scenario"])["success"].mean().unstack()
         md += ["## Recovery success by fault type", "", rec.round(3).to_markdown(), ""]
         _fig_success(core, out / "success_by_scenario.png")
