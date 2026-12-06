@@ -1,0 +1,17 @@
+{
+  "description": "Representative demo inputs. Each entry is a demo/demo.py invocation.",
+  "demos": [
+    {"name": "persistent timeout -> external trigger -> pullback -> escalate",
+     "cmd": "uv run python demo/demo.py --fault timeout --review",
+     "expect": "TIMEOUT events, backoff retries, BUDGET trigger, 2 pullbacks, terminated, review ticket queued"},
+    {"name": "transient inconsistent invoice -> restore + re-extract -> success",
+     "cmd": "uv run python demo/demo.py --fault inconsistent --transient",
+     "expect": "ARITH event, restore_and_reextract decision, record committed (or held if > $5,000)"},
+    {"name": "transient malformed JSON -> retry call -> success",
+     "cmd": "uv run python demo/demo.py --fault malformed_json --transient",
+     "expect": "PARSE event, retry_call decision, success"},
+    {"name": "same persistent fault, agent decides when to pull back (RQ ii comparison)",
+     "cmd": "uv run python demo/demo.py --fault timeout --trigger agent",
+     "expect": "agent may or may not call emergency_pullback; compare trigger delay with the external run"}
+  ]
+}

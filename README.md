@@ -1,0 +1,166 @@
+# Self-Healing AI Agents: Fault-Tolerant Tool Use with Adaptive Error Recovery
+
+CSCI-GA 3033-091, Fall 2026 final project (Mayank Garg, mg8948).
+
+A tool-using LLM agent processes invoices through an MCP server. Faults (timeouts, malformed JSON,
+inconsistent data) are injected inside the tool handlers. A **deterministic external supervisor** (not the
+agent) watches typed events on an event bus and decides when to retry, repair, restore a checkpoint, or
+**pull back**. Write guardrails (validation tokens, idempotency keys, review holds) and a human-review CLI
+stop unsafe writes.
+
+```
+           ┌──────────── LLM agent (Claude, function calling) ────────────┐
+           │ read_invoice → extract → validate_invoice → write_record     │
+           └───────────────┬───────────────────────────────▲──────────────┘
+                tool calls │                               │ tool results (+ recovery guidance)
+           ┌───────────────▼───────────────────────────────┴──────────────┐
+           │ Supervisor (deterministic)  ◄── EventBus ◄── Detectors        │
+           │ TIMEOUT→backoff  PARSE/SCHEMA→repair, 1 LLM re-prompt         │
+           │ ARITH/CONSIST→restore checkpoint + re-extract                 │
+           │ BUDGET/NO_PROGRESS→emergency_pullback → re-run once → escalate│
+           └───────────────┬──────────────────────────────────────────────┘
+                MCP (stdio) │  or direct calls (overhead experiment)
+           ┌───────────────▼──────────────────────────────────────────────┐
+           │ MCP server: workflow + recovery tools, seeded fault injector, │
+           │ guardrails (token, idempotency, holds), SQLite records/reviews│
+           └──────────────────────────────────────────────────────────────┘
+```
+
+## 1. Prerequisites
+
+| Need | Version / note |
+|---|---|
+| macOS or Linux | tested on macOS (Apple silicon) |
+| [uv](https://docs.astral.sh/uv/) | installs Python 3.12 and all deps |
+| Anthropic API key | only for real runs; tests, smoke runs and demo rehearsal are offline |
+| Disk / hardware | < 500 MB, any laptop; no GPU |
+
+**API cost.** Default model `claude-haiku-5-5` ($0.10 / $0.50 per M input/output tokens).
+The full 2,580-run matrix is estimated at ~10M tokens ≈ **$1.50–$3**. A hard cap
+(`SELFHEAL_MAX_USD`, default $15) stops a run once reached; actual spend is in `<results>/spend.json`.
+
+## 2. Setup (one time)
+
+```bash
+cd self-healing-agents
+```
+```bash
+make setup
+```
+Then edit `.env` and set `ANTHROPIC_API_KEY` (or run `ant auth login` and leave it unset).
+Also set `SELFHEAL_SECRET` to any random string.
+
+```bash
+make data
+```
+```bash
+make test
+```
+```bash
+make preflight
+```
+`make preflight` checks deps, data, the MCP server handshake, and one offline run per fault type.
+When your key is set, run one real call (costs a fraction of a cent):
+```bash
+make preflight-live
+```
+
+## 3. Run the experiments
+
+See the plan and cost first:
+```bash
+make dry-run
+```
+Offline rehearsal of the full pipeline with the scripted mock agent (numbers are **not** results):
+```bash
+make smoke
+```
+Real runs (resumable; re-running skips completed run_ids):
+```bash
+make core
+```
+```bash
+make trigger
+```
+```bash
+make ablations
+```
+```bash
+make overhead
+```
+Or everything at once (`WORKERS=4` by default; ~1 hour at 4 workers):
+```bash
+make all
+```
+Analyse:
+```bash
+make analyze
+```
+Outputs in `results/main/summary/`: `summary.md` (all tables), `metrics_by_*.csv`,
+`detector_confusion.csv`, `trigger_source.csv`, `guardrail_replay.csv`, `success_by_scenario.png`.
+
+| Experiment | Configs | Runs | Answers |
+|---|---|---|---|
+| `core` | A, B, C × 4 scenarios × 50 tasks × 3 seeds | 1,800 | RQ i |
+| `trigger_source` | C with pullback `none` / `agent` / `external`, persistent faults, 20 tasks × 3 seeds | 180 | RQ ii |
+| `ablation_no_llm_repair` | C without LLM re-prompt | 300 | contribution of LLM repair |
+| `ablation_b_detectors` | B's fixed retries gated by C's detectors | 150 | detectors vs typed recovery |
+| `mcp_overhead` | C over direct Python calls, fault-free | 150 | cost of MCP |
+
+All settings (budgets, thresholds, policies, run counts) live in [experiments/config.yaml](experiments/config.yaml).
+
+## 4. Live demo (for the presentation)
+
+```bash
+make demo
+```
+Injects a **persistent** timeout on invoice INV-0003 and streams: tool calls → `TIMEOUT` events → backoff
+retries → `NO_PROGRESS` trigger → **emergency pullback** → re-run → second pullback → escalation, then opens
+the review queue (approve / edit / reject). Rehearse offline with `make demo-mock`. More scenarios:
+[demo/sample_inputs.json](demo/sample_inputs.json). Review queue on its own:
+```bash
+make review
+```
+
+## 5. Repository map
+
+| Path | What |
+|---|---|
+| `src/selfheal/tools_impl.py` | Tool handlers, fault application, guardrails, SQLite store |
+| `src/selfheal/mcp_server.py` | MCP server (Python MCP SDK v2, stdio) |
+| `src/selfheal/gateway.py` | MCP client / direct-call transports + watchdog deadline |
+| `src/selfheal/events.py` | Event codes, precedence, EventBus, detectors (incl. NO_PROGRESS) |
+| `src/selfheal/supervisor.py` | Recovery policy per code; budgets; external pullback trigger |
+| `src/selfheal/runner.py` | Agent loop, pullback / re-run / escalation, parallel workers |
+| `src/selfheal/llm.py` | Anthropic client, offline MockLLM, spend cap |
+| `src/selfheal/scoring.py` | Success, unsafe writes, trigger delay, detector labels (oracle reviewer) |
+| `src/selfheal/review_cli.py` | Human-review CLI |
+| `experiments/` | Run matrix, config, analysis |
+| `tests/` | Unit + integration (incl. real MCP transport) tests |
+
+Every run writes a JSONL trace (`results/<dir>/traces/<run_id>.jsonl`) with the fault plan, prompts,
+LLM turns, tool calls, events, decisions, the Git commit and config hash.
+
+## 6. Reproducibility notes and known limitations
+
+- **Temperature.** The proposal specifies temperature 0, but current Claude models reject non-default
+  sampling parameters, so none is sent. Reproducibility relies on seeded fault plans, logged prompts/model/
+  config, and paired comparisons (same task + seed across configs). Report this in the methodology.
+- **Mock agent.** `--provider mock` is a scripted parser for testing the harness. Never report its numbers.
+- **Oracle reviewer.** In experiments a held record is approved iff it equals ground truth; this overstates
+  human accuracy, so escalation rate is the primary HITL metric.
+- **Synthetic faults** may not match real API failures (limitation).
+- **Timeouts** are simulated with a 1.5 s delay against a 1.0 s watchdog; timeouts on `write_record`
+  happen *after* commit, which is how duplicates arise without idempotency keys.
+- **Writes after a pullback are held** for review (conservative reading of "follows a terminated run").
+
+## 7. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `MCP server failed to start` | run `uv run selfheal-server` directly to see the error; check `data/invoices.json` exists (`make data`) |
+| `spend cap reached` | raise `SELFHEAL_MAX_USD` in `.env` or use a new `OUT=` dir |
+| Many `llm_error` rows (429s) | lower `WORKERS=2`; then re-run the same make target (resume retries errored runs) |
+| Interrupted run | re-run the same command; `--resume` skips completed run_ids |
+| Want a clean slate | delete the results dir (`rm -rf results/main`) |
+| Fallback if MCP misbehaves | set `transport: direct` on a policy in `config.yaml` (same tools, no MCP) |

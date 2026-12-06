@@ -1,0 +1,1364 @@
+[
+  {
+    "invoice_id": "INV-0001",
+    "vendor_name": "Acme Office Supply LLC",
+    "invoice_date": "2026-02-18",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Laptop",
+        "quantity": 7,
+        "unit_price": 7226.35,
+        "amount": 50584.45
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 9,
+        "unit_price": 230.83,
+        "amount": 2077.47
+      },
+      {
+        "description": "Legal review (hour)",
+        "quantity": 1,
+        "unit_price": 2430.24,
+        "amount": 2430.24
+      }
+    ],
+    "subtotal": 55092.16,
+    "tax": 2754.61,
+    "total": 57846.77,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0002",
+    "vendor_name": "Acme Office Supply LLC",
+    "invoice_date": "2026-04-28",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Toner cartridge",
+        "quantity": 4,
+        "unit_price": 57.25,
+        "amount": 229.0
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 1,
+        "unit_price": 263.64,
+        "amount": 263.64
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 4,
+        "unit_price": 130.13,
+        "amount": 520.52
+      },
+      {
+        "description": "Legal review (hour)",
+        "quantity": 1,
+        "unit_price": 451.24,
+        "amount": 451.24
+      }
+    ],
+    "subtotal": 1464.4,
+    "tax": 146.44,
+    "total": 1610.84,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0003",
+    "vendor_name": "Pinnacle Software Ltd.",
+    "invoice_date": "2026-10-04",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Legal review (hour)",
+        "quantity": 1,
+        "unit_price": 470.93,
+        "amount": 470.93
+      }
+    ],
+    "subtotal": 470.93,
+    "tax": 47.09,
+    "total": 518.02,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0004",
+    "vendor_name": "Lakeside Facilities Group",
+    "invoice_date": "2026-08-22",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Legal review (hour)",
+        "quantity": 5,
+        "unit_price": 426.84,
+        "amount": 2134.2
+      }
+    ],
+    "subtotal": 2134.2,
+    "tax": 176.07,
+    "total": 2310.27,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0005",
+    "vendor_name": "Summit Legal Partners",
+    "invoice_date": "2026-07-21",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Printer paper (case)",
+        "quantity": 12,
+        "unit_price": 48.06,
+        "amount": 576.72
+      }
+    ],
+    "subtotal": 576.72,
+    "tax": 57.67,
+    "total": 634.39,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0006",
+    "vendor_name": "Ironclad Security Inc.",
+    "invoice_date": "2026-10-13",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Laptop",
+        "quantity": 12,
+        "unit_price": 4483.78,
+        "amount": 53805.36
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 8,
+        "unit_price": 427.69,
+        "amount": 3421.52
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 7,
+        "unit_price": 120.53,
+        "amount": 843.71
+      }
+    ],
+    "subtotal": 58070.59,
+    "tax": 2903.53,
+    "total": 60974.12,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0007",
+    "vendor_name": "Bluepeak IT Services",
+    "invoice_date": "2026-09-25",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 5,
+        "unit_price": 83.36,
+        "amount": 416.8
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 9,
+        "unit_price": 167.54,
+        "amount": 1507.86
+      }
+    ],
+    "subtotal": 1924.66,
+    "tax": 158.78,
+    "total": 2083.44,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0008",
+    "vendor_name": "Greenleaf Catering",
+    "invoice_date": "2026-01-31",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Software license (seat)",
+        "quantity": 9,
+        "unit_price": 53.16,
+        "amount": 478.44
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 7,
+        "unit_price": 111.74,
+        "amount": 782.18
+      },
+      {
+        "description": "Software license (seat)",
+        "quantity": 7,
+        "unit_price": 16.85,
+        "amount": 117.95
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 4,
+        "unit_price": 104.48,
+        "amount": 417.92
+      }
+    ],
+    "subtotal": 1796.49,
+    "tax": 0.0,
+    "total": 1796.49,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0009",
+    "vendor_name": "Metro Courier Services",
+    "invoice_date": "2026-01-18",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Legal review (hour)",
+        "quantity": 3,
+        "unit_price": 432.21,
+        "amount": 1296.63
+      }
+    ],
+    "subtotal": 1296.63,
+    "tax": 106.97,
+    "total": 1403.6,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0010",
+    "vendor_name": "Cedar Ridge Consulting",
+    "invoice_date": "2026-01-16",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Toner cartridge",
+        "quantity": 2,
+        "unit_price": 159.61,
+        "amount": 319.22
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 8,
+        "unit_price": 27.97,
+        "amount": 223.76
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 3,
+        "unit_price": 58.8,
+        "amount": 176.4
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 12,
+        "unit_price": 102.36,
+        "amount": 1228.32
+      }
+    ],
+    "subtotal": 1947.7,
+    "tax": 97.39,
+    "total": 2045.09,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0011",
+    "vendor_name": "Pinnacle Software Ltd.",
+    "invoice_date": "2026-04-29",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "On-site support (hour)",
+        "quantity": 3,
+        "unit_price": 681.64,
+        "amount": 2044.92
+      },
+      {
+        "description": "Printer paper (case)",
+        "quantity": 9,
+        "unit_price": 127.69,
+        "amount": 1149.21
+      },
+      {
+        "description": "Software license (seat)",
+        "quantity": 2,
+        "unit_price": 346.33,
+        "amount": 692.66
+      },
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 9,
+        "unit_price": 1522.78,
+        "amount": 13705.02
+      },
+      {
+        "description": "Laptop",
+        "quantity": 6,
+        "unit_price": 8049.18,
+        "amount": 48295.08
+      }
+    ],
+    "subtotal": 65886.89,
+    "tax": 5435.67,
+    "total": 71322.56,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0012",
+    "vendor_name": "Lakeside Facilities Group",
+    "invoice_date": "2026-06-30",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Printer paper (case)",
+        "quantity": 5,
+        "unit_price": 38.89,
+        "amount": 194.45
+      }
+    ],
+    "subtotal": 194.45,
+    "tax": 9.72,
+    "total": 204.17,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0013",
+    "vendor_name": "Pinnacle Software Ltd.",
+    "invoice_date": "2026-07-03",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Printer paper (case)",
+        "quantity": 3,
+        "unit_price": 43.63,
+        "amount": 130.89
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 11,
+        "unit_price": 16.82,
+        "amount": 185.02
+      }
+    ],
+    "subtotal": 315.91,
+    "tax": 31.59,
+    "total": 347.5,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0014",
+    "vendor_name": "Lakeside Facilities Group",
+    "invoice_date": "2026-05-26",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Courier delivery",
+        "quantity": 8,
+        "unit_price": 65.98,
+        "amount": 527.84
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 9,
+        "unit_price": 52.67,
+        "amount": 474.03
+      },
+      {
+        "description": "Monitor 27in",
+        "quantity": 5,
+        "unit_price": 162.66,
+        "amount": 813.3
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 9,
+        "unit_price": 106.04,
+        "amount": 954.36
+      },
+      {
+        "description": "Printer paper (case)",
+        "quantity": 2,
+        "unit_price": 37.73,
+        "amount": 75.46
+      }
+    ],
+    "subtotal": 2844.99,
+    "tax": 142.25,
+    "total": 2987.24,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0015",
+    "vendor_name": "Pinnacle Software Ltd.",
+    "invoice_date": "2026-06-09",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Software license (seat)",
+        "quantity": 4,
+        "unit_price": 57.12,
+        "amount": 228.48
+      }
+    ],
+    "subtotal": 228.48,
+    "tax": 11.42,
+    "total": 239.9,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0016",
+    "vendor_name": "Harbor Cleaning Co.",
+    "invoice_date": "2026-02-22",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 11,
+        "unit_price": 1524.36,
+        "amount": 16767.96
+      },
+      {
+        "description": "Laptop",
+        "quantity": 5,
+        "unit_price": 8803.26,
+        "amount": 44016.3
+      }
+    ],
+    "subtotal": 60784.26,
+    "tax": 6078.43,
+    "total": 66862.69,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0017",
+    "vendor_name": "Northwind Traders",
+    "invoice_date": "2026-05-02",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Printer paper (case)",
+        "quantity": 6,
+        "unit_price": 42.16,
+        "amount": 252.96
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 12,
+        "unit_price": 12.6,
+        "amount": 151.2
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 9,
+        "unit_price": 159.83,
+        "amount": 1438.47
+      }
+    ],
+    "subtotal": 1842.63,
+    "tax": 0.0,
+    "total": 1842.63,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0018",
+    "vendor_name": "Summit Legal Partners",
+    "invoice_date": "2026-03-12",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 5,
+        "unit_price": 112.46,
+        "amount": 562.3
+      }
+    ],
+    "subtotal": 562.3,
+    "tax": 28.12,
+    "total": 590.42,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0019",
+    "vendor_name": "Ironclad Security Inc.",
+    "invoice_date": "2026-02-11",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 3,
+        "unit_price": 202.69,
+        "amount": 608.07
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 10,
+        "unit_price": 47.15,
+        "amount": 471.5
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 2,
+        "unit_price": 104.65,
+        "amount": 209.3
+      }
+    ],
+    "subtotal": 1288.87,
+    "tax": 64.44,
+    "total": 1353.31,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0020",
+    "vendor_name": "Metro Courier Services",
+    "invoice_date": "2026-04-28",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Software license (seat)",
+        "quantity": 2,
+        "unit_price": 98.18,
+        "amount": 196.36
+      }
+    ],
+    "subtotal": 196.36,
+    "tax": 0.0,
+    "total": 196.36,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0021",
+    "vendor_name": "Northwind Traders",
+    "invoice_date": "2026-03-28",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Toner cartridge",
+        "quantity": 8,
+        "unit_price": 186.24,
+        "amount": 1489.92
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 7,
+        "unit_price": 300.93,
+        "amount": 2106.51
+      },
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 10,
+        "unit_price": 743.86,
+        "amount": 7438.6
+      }
+    ],
+    "subtotal": 11035.03,
+    "tax": 551.75,
+    "total": 11586.78,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0022",
+    "vendor_name": "Acme Office Supply LLC",
+    "invoice_date": "2026-01-14",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Courier delivery",
+        "quantity": 4,
+        "unit_price": 33.85,
+        "amount": 135.4
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 11,
+        "unit_price": 26.56,
+        "amount": 292.16
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 1,
+        "unit_price": 219.12,
+        "amount": 219.12
+      }
+    ],
+    "subtotal": 646.68,
+    "tax": 0.0,
+    "total": 646.68,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0023",
+    "vendor_name": "Ironclad Security Inc.",
+    "invoice_date": "2026-03-29",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 6,
+        "unit_price": 296.2,
+        "amount": 1777.2
+      },
+      {
+        "description": "Laptop",
+        "quantity": 1,
+        "unit_price": 820.23,
+        "amount": 820.23
+      }
+    ],
+    "subtotal": 2597.43,
+    "tax": 214.29,
+    "total": 2811.72,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0024",
+    "vendor_name": "Metro Courier Services",
+    "invoice_date": "2026-05-09",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Software license (seat)",
+        "quantity": 7,
+        "unit_price": 105.76,
+        "amount": 740.32
+      }
+    ],
+    "subtotal": 740.32,
+    "tax": 61.08,
+    "total": 801.4,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0025",
+    "vendor_name": "Acme Office Supply LLC",
+    "invoice_date": "2026-05-19",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Catering (per head)",
+        "quantity": 3,
+        "unit_price": 17.2,
+        "amount": 51.6
+      }
+    ],
+    "subtotal": 51.6,
+    "tax": 5.16,
+    "total": 56.76,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0026",
+    "vendor_name": "Summit Legal Partners",
+    "invoice_date": "2026-09-19",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Courier delivery",
+        "quantity": 6,
+        "unit_price": 123.56,
+        "amount": 741.36
+      },
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 4,
+        "unit_price": 1489.6,
+        "amount": 5958.4
+      },
+      {
+        "description": "Printer paper (case)",
+        "quantity": 6,
+        "unit_price": 141.06,
+        "amount": 846.36
+      }
+    ],
+    "subtotal": 7546.12,
+    "tax": 754.61,
+    "total": 8300.73,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0027",
+    "vendor_name": "Ironclad Security Inc.",
+    "invoice_date": "2026-01-16",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Courier delivery",
+        "quantity": 1,
+        "unit_price": 20.91,
+        "amount": 20.91
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 3,
+        "unit_price": 98.93,
+        "amount": 296.79
+      }
+    ],
+    "subtotal": 317.7,
+    "tax": 0.0,
+    "total": 317.7,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0028",
+    "vendor_name": "Lakeside Facilities Group",
+    "invoice_date": "2026-09-15",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Software license (seat)",
+        "quantity": 4,
+        "unit_price": 19.29,
+        "amount": 77.16
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 3,
+        "unit_price": 57.74,
+        "amount": 173.22
+      },
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 10,
+        "unit_price": 286.33,
+        "amount": 2863.3
+      }
+    ],
+    "subtotal": 3113.68,
+    "tax": 256.88,
+    "total": 3370.56,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0029",
+    "vendor_name": "Summit Legal Partners",
+    "invoice_date": "2026-01-06",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Toner cartridge",
+        "quantity": 7,
+        "unit_price": 157.84,
+        "amount": 1104.88
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 1,
+        "unit_price": 55.8,
+        "amount": 55.8
+      },
+      {
+        "description": "Software license (seat)",
+        "quantity": 9,
+        "unit_price": 84.87,
+        "amount": 763.83
+      }
+    ],
+    "subtotal": 1924.51,
+    "tax": 192.45,
+    "total": 2116.96,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0030",
+    "vendor_name": "Pinnacle Software Ltd.",
+    "invoice_date": "2026-10-01",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 9,
+        "unit_price": 464.25,
+        "amount": 4178.25
+      }
+    ],
+    "subtotal": 4178.25,
+    "tax": 0.0,
+    "total": 4178.25,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0031",
+    "vendor_name": "Brightline Print & Copy",
+    "invoice_date": "2026-06-01",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 2,
+        "unit_price": 3095.32,
+        "amount": 6190.64
+      },
+      {
+        "description": "Monitor 27in",
+        "quantity": 12,
+        "unit_price": 1507.73,
+        "amount": 18092.76
+      },
+      {
+        "description": "Monitor 27in",
+        "quantity": 12,
+        "unit_price": 1379.92,
+        "amount": 16559.04
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 8,
+        "unit_price": 159.61,
+        "amount": 1276.88
+      }
+    ],
+    "subtotal": 42119.32,
+    "tax": 0.0,
+    "total": 42119.32,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0032",
+    "vendor_name": "Lakeside Facilities Group",
+    "invoice_date": "2026-09-26",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 4,
+        "unit_price": 386.5,
+        "amount": 1546.0
+      }
+    ],
+    "subtotal": 1546.0,
+    "tax": 127.55,
+    "total": 1673.55,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0033",
+    "vendor_name": "Summit Legal Partners",
+    "invoice_date": "2026-07-22",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Catering (per head)",
+        "quantity": 8,
+        "unit_price": 37.32,
+        "amount": 298.56
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 4,
+        "unit_price": 35.26,
+        "amount": 141.04
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 8,
+        "unit_price": 47.36,
+        "amount": 378.88
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 2,
+        "unit_price": 39.06,
+        "amount": 78.12
+      }
+    ],
+    "subtotal": 896.6,
+    "tax": 89.66,
+    "total": 986.26,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0034",
+    "vendor_name": "Bluepeak IT Services",
+    "invoice_date": "2026-09-22",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Toner cartridge",
+        "quantity": 10,
+        "unit_price": 57.19,
+        "amount": 571.9
+      },
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 9,
+        "unit_price": 241.63,
+        "amount": 2174.67
+      }
+    ],
+    "subtotal": 2746.57,
+    "tax": 226.59,
+    "total": 2973.16,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0035",
+    "vendor_name": "Ironclad Security Inc.",
+    "invoice_date": "2026-01-17",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 6,
+        "unit_price": 230.98,
+        "amount": 1385.88
+      }
+    ],
+    "subtotal": 1385.88,
+    "tax": 138.59,
+    "total": 1524.47,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0036",
+    "vendor_name": "Ironclad Security Inc.",
+    "invoice_date": "2026-03-07",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 3,
+        "unit_price": 1182.65,
+        "amount": 3547.95
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 6,
+        "unit_price": 461.56,
+        "amount": 2769.36
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 1,
+        "unit_price": 447.71,
+        "amount": 447.71
+      }
+    ],
+    "subtotal": 6765.02,
+    "tax": 558.11,
+    "total": 7323.13,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0037",
+    "vendor_name": "Ironclad Security Inc.",
+    "invoice_date": "2026-07-23",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 5,
+        "unit_price": 238.62,
+        "amount": 1193.1
+      }
+    ],
+    "subtotal": 1193.1,
+    "tax": 0.0,
+    "total": 1193.1,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0038",
+    "vendor_name": "Harbor Cleaning Co.",
+    "invoice_date": "2026-05-21",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 5,
+        "unit_price": 269.39,
+        "amount": 1346.95
+      },
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 2,
+        "unit_price": 122.33,
+        "amount": 244.66
+      },
+      {
+        "description": "Software license (seat)",
+        "quantity": 5,
+        "unit_price": 79.85,
+        "amount": 399.25
+      }
+    ],
+    "subtotal": 1990.86,
+    "tax": 99.54,
+    "total": 2090.4,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0039",
+    "vendor_name": "Brightline Print & Copy",
+    "invoice_date": "2026-03-16",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "On-site support (hour)",
+        "quantity": 4,
+        "unit_price": 183.71,
+        "amount": 734.84
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 1,
+        "unit_price": 260.51,
+        "amount": 260.51
+      },
+      {
+        "description": "Software license (seat)",
+        "quantity": 7,
+        "unit_price": 110.48,
+        "amount": 773.36
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 9,
+        "unit_price": 28.22,
+        "amount": 253.98
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 1,
+        "unit_price": 171.02,
+        "amount": 171.02
+      }
+    ],
+    "subtotal": 2193.71,
+    "tax": 219.37,
+    "total": 2413.08,
+    "_date_format": "%d %b %Y"
+  },
+  {
+    "invoice_id": "INV-0040",
+    "vendor_name": "Summit Legal Partners",
+    "invoice_date": "2026-09-09",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Printer paper (case)",
+        "quantity": 9,
+        "unit_price": 25.09,
+        "amount": 225.81
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 7,
+        "unit_price": 23.34,
+        "amount": 163.38
+      },
+      {
+        "description": "Cloud hosting (monthly)",
+        "quantity": 5,
+        "unit_price": 686.01,
+        "amount": 3430.05
+      },
+      {
+        "description": "Software license (seat)",
+        "quantity": 5,
+        "unit_price": 54.68,
+        "amount": 273.4
+      }
+    ],
+    "subtotal": 4092.64,
+    "tax": 204.63,
+    "total": 4297.27,
+    "_date_format": "%m/%d/%Y"
+  },
+  {
+    "invoice_id": "INV-0041",
+    "vendor_name": "Cedar Ridge Consulting",
+    "invoice_date": "2026-09-16",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Laptop",
+        "quantity": 11,
+        "unit_price": 3899.27,
+        "amount": 42891.97
+      }
+    ],
+    "subtotal": 42891.97,
+    "tax": 2144.6,
+    "total": 45036.57,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0042",
+    "vendor_name": "Northwind Traders",
+    "invoice_date": "2026-05-23",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Monitor 27in",
+        "quantity": 1,
+        "unit_price": 374.9,
+        "amount": 374.9
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 7,
+        "unit_price": 176.92,
+        "amount": 1238.44
+      },
+      {
+        "description": "Courier delivery",
+        "quantity": 4,
+        "unit_price": 39.5,
+        "amount": 158.0
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 1,
+        "unit_price": 139.7,
+        "amount": 139.7
+      },
+      {
+        "description": "Legal review (hour)",
+        "quantity": 6,
+        "unit_price": 239.16,
+        "amount": 1434.96
+      }
+    ],
+    "subtotal": 3346.0,
+    "tax": 167.3,
+    "total": 3513.3,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0043",
+    "vendor_name": "Harbor Cleaning Co.",
+    "invoice_date": "2026-03-01",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 9,
+        "unit_price": 269.65,
+        "amount": 2426.85
+      }
+    ],
+    "subtotal": 2426.85,
+    "tax": 242.69,
+    "total": 2669.54,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0044",
+    "vendor_name": "Lakeside Facilities Group",
+    "invoice_date": "2026-06-11",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Catering (per head)",
+        "quantity": 5,
+        "unit_price": 43.65,
+        "amount": 218.25
+      },
+      {
+        "description": "Software license (seat)",
+        "quantity": 4,
+        "unit_price": 62.28,
+        "amount": 249.12
+      },
+      {
+        "description": "Monitor 27in",
+        "quantity": 9,
+        "unit_price": 224.12,
+        "amount": 2017.08
+      }
+    ],
+    "subtotal": 2484.45,
+    "tax": 248.45,
+    "total": 2732.9,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0045",
+    "vendor_name": "Northwind Traders",
+    "invoice_date": "2026-05-16",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Monitor 27in",
+        "quantity": 8,
+        "unit_price": 415.45,
+        "amount": 3323.6
+      }
+    ],
+    "subtotal": 3323.6,
+    "tax": 332.36,
+    "total": 3655.96,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0046",
+    "vendor_name": "Harbor Cleaning Co.",
+    "invoice_date": "2026-09-15",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "On-site support (hour)",
+        "quantity": 4,
+        "unit_price": 555.48,
+        "amount": 2221.92
+      },
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 6,
+        "unit_price": 1605.67,
+        "amount": 9634.02
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 11,
+        "unit_price": 493.67,
+        "amount": 5430.37
+      },
+      {
+        "description": "Printer paper (case)",
+        "quantity": 5,
+        "unit_price": 198.26,
+        "amount": 991.3
+      }
+    ],
+    "subtotal": 18277.61,
+    "tax": 0.0,
+    "total": 18277.61,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0047",
+    "vendor_name": "Acme Office Supply LLC",
+    "invoice_date": "2026-04-24",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Catering (per head)",
+        "quantity": 7,
+        "unit_price": 42.04,
+        "amount": 294.28
+      },
+      {
+        "description": "Printer paper (case)",
+        "quantity": 10,
+        "unit_price": 25.86,
+        "amount": 258.6
+      }
+    ],
+    "subtotal": 552.88,
+    "tax": 55.29,
+    "total": 608.17,
+    "_date_format": "%Y-%m-%d"
+  },
+  {
+    "invoice_id": "INV-0048",
+    "vendor_name": "Northwind Traders",
+    "invoice_date": "2026-10-19",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Printer paper (case)",
+        "quantity": 5,
+        "unit_price": 46.58,
+        "amount": 232.9
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 6,
+        "unit_price": 296.85,
+        "amount": 1781.1
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 3,
+        "unit_price": 15.6,
+        "amount": 46.8
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 5,
+        "unit_price": 55.9,
+        "amount": 279.5
+      }
+    ],
+    "subtotal": 2340.3,
+    "tax": 234.03,
+    "total": 2574.33,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0049",
+    "vendor_name": "Acme Office Supply LLC",
+    "invoice_date": "2026-08-03",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "On-site support (hour)",
+        "quantity": 5,
+        "unit_price": 191.52,
+        "amount": 957.6
+      },
+      {
+        "description": "Office cleaning (visit)",
+        "quantity": 2,
+        "unit_price": 100.34,
+        "amount": 200.68
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 4,
+        "unit_price": 24.3,
+        "amount": 97.2
+      },
+      {
+        "description": "Catering (per head)",
+        "quantity": 4,
+        "unit_price": 22.67,
+        "amount": 90.68
+      }
+    ],
+    "subtotal": 1346.16,
+    "tax": 134.62,
+    "total": 1480.78,
+    "_date_format": "%B %d, %Y"
+  },
+  {
+    "invoice_id": "INV-0050",
+    "vendor_name": "Summit Legal Partners",
+    "invoice_date": "2026-06-16",
+    "currency": "USD",
+    "line_items": [
+      {
+        "description": "Printer paper (case)",
+        "quantity": 7,
+        "unit_price": 21.39,
+        "amount": 149.73
+      },
+      {
+        "description": "Toner cartridge",
+        "quantity": 1,
+        "unit_price": 79.7,
+        "amount": 79.7
+      },
+      {
+        "description": "Security patrol (shift)",
+        "quantity": 2,
+        "unit_price": 464.49,
+        "amount": 928.98
+      },
+      {
+        "description": "On-site support (hour)",
+        "quantity": 6,
+        "unit_price": 103.57,
+        "amount": 621.42
+      }
+    ],
+    "subtotal": 1779.83,
+    "tax": 0.0,
+    "total": 1779.83,
+    "_date_format": "%d %b %Y"
+  }
+]

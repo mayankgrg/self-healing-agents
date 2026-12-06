@@ -1,0 +1,59 @@
+PY := uv run python
+OUT ?= results/main
+WORKERS ?= 4
+
+.PHONY: setup data preflight preflight-live test smoke pilot dry-run core trigger ablations overhead all analyze demo demo-mock review clean
+
+setup:            ## Install deps into .venv and create .env from the template
+	uv sync
+	@test -f .env || cp .env.example .env
+	@echo "Edit .env and set ANTHROPIC_API_KEY (or run: ant auth login)"
+
+data:             ## Generate the 50 synthetic invoices + ground truth
+	$(PY) -m selfheal.invoices --n 50 --seed 7 --out data/invoices.json
+
+preflight:        ## Offline checks: deps, data, MCP server handshake, mock end-to-end run
+	$(PY) scripts/preflight.py
+
+preflight-live:   ## Same + one real LLM run (costs well under $0.01)
+	$(PY) scripts/preflight.py --live
+
+test:
+	uv run pytest -q
+
+smoke:            ## 24 core runs with the offline mock LLM (no API cost)
+	$(PY) experiments/run_matrix.py --experiment core --provider mock --limit 24 --out results/smoke --workers 2
+
+pilot:            ## ~45 real runs spread over configs, faults and trigger modes (~$0.10)
+	$(PY) experiments/run_matrix.py --experiment core --tasks 1,2,7 --seeds 0 --out results/pilot --workers $(WORKERS)
+	$(PY) experiments/run_matrix.py --experiment trigger_source --tasks 0,1,2 --seeds 0 --out results/pilot --workers $(WORKERS)
+	$(PY) experiments/analyze.py --results results/pilot
+
+dry-run:          ## Print run counts and cost estimate for the full matrix
+	$(PY) experiments/run_matrix.py --experiment all --dry-run
+
+core:
+	$(PY) experiments/run_matrix.py --experiment core --out $(OUT) --workers $(WORKERS) --resume
+trigger:
+	$(PY) experiments/run_matrix.py --experiment trigger_source --out $(OUT) --workers $(WORKERS) --resume
+ablations:
+	$(PY) experiments/run_matrix.py --experiment ablation_no_llm_repair --out $(OUT) --workers $(WORKERS) --resume
+	$(PY) experiments/run_matrix.py --experiment ablation_b_detectors --out $(OUT) --workers $(WORKERS) --resume
+overhead:
+	$(PY) experiments/run_matrix.py --experiment mcp_overhead --out $(OUT) --workers $(WORKERS) --resume
+all:
+	$(PY) experiments/run_matrix.py --experiment all --out $(OUT) --workers $(WORKERS) --resume
+
+analyze:
+	$(PY) experiments/analyze.py --results $(OUT)
+
+demo:             ## Live demo: persistent fault -> trigger -> pullback -> human review
+	$(PY) demo/demo.py --fault timeout --review
+demo-mock:
+	$(PY) demo/demo.py --fault timeout --provider mock
+
+review:
+	uv run selfheal-review --db results/demo/records.db
+
+clean:
+	rm -rf results/smoke results/demo .pytest_cache

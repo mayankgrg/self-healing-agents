@@ -1,0 +1,114 @@
+# Reproducible experiment settings. Every run logs this file's hash + the Git commit.
+# Run counts below reproduce the proposal: 1,800 + 180 + 300 + 150 + 150 = 2,580 runs.
+
+data:
+  invoices_path: data/invoices.json
+  n_invoices: 50
+  generator_seed: 7
+
+llm:
+  provider: anthropic            # anthropic | mock (mock = offline scripted agent, for tests only)
+  model: claude-haiku-5-5        # overridden by SELFHEAL_MODEL in .env
+  max_tokens: 4096
+  effort: low                    # output_config.effort; low keeps cost/latency down for extraction
+  # NOTE: the proposal says "temperature 0". Current Claude models reject non-default sampling
+  # parameters (HTTP 400), so temperature is NOT sent. Reproducibility comes from seeded fault plans,
+  # logged prompts/model/config, and paired comparisons across configs.
+  price_per_mtok:                # USD, used for the spend cap and dry-run estimate
+    claude-haiku-5-5: {input: 0.10, output: 0.50}
+    claude-sonnet-5-5: {input: 2.00, output: 10.00}
+    claude-opus-5-5: {input: 4.00, output: 20.00}
+  max_usd: 15                    # hard cap per results dir (SELFHEAL_MAX_USD overrides)
+
+timeouts:
+  watchdog_deadline_s: 1.0       # TIMEOUT if a tool does not answer within this
+  fault_delay_s: 1.5             # injected delay for timeout faults (must exceed the deadline)
+
+budgets:                         # shared by B and C ("equal retry and token budget")
+  retry_attempts: 3              # three-attempt cap per tool call
+  backoff_s: 0.25
+  max_tool_calls: 16             # per attempt of the task
+  max_tokens: 24000              # input+output tokens per attempt of the task
+  max_wall_s: 120
+  max_pullbacks: 1               # pull back and re-run once, then terminate + escalate
+  max_llm_reprompts: 1           # "at most one capped repair attempt"
+  no_progress_window: 3          # same failing call signature 3x in a row -> NO_PROGRESS
+
+guardrails:
+  hold_threshold: 5000           # hold records above this total for human review
+  replay_thresholds: [1000, 2500, 5000, 10000]
+
+# Recovery configurations. A/B/C are the core comparison; others are ablations.
+policies:
+  A:                             # no recovery: exception handling + schema validation only
+    retry_attempts: 1
+    retry_on: all
+    detectors: false
+    typed_recovery: false
+    llm_repair: false
+    guardrails: false
+    pullback: none
+    transport: mcp
+  B:                             # fixed retries, failure-agnostic
+    retry_attempts: 3
+    retry_on: all
+    detectors: false
+    typed_recovery: false
+    llm_repair: false
+    guardrails: false
+    pullback: none
+    transport: mcp
+  C:                             # failure-type-aware recovery + external triggers + guardrails
+    retry_attempts: 3
+    retry_on: typed
+    detectors: true
+    typed_recovery: true
+    llm_repair: true
+    guardrails: true
+    pullback: external
+    transport: mcp
+  C_no_llm_repair:               # ablation: deterministic repair only
+    inherit: C
+    llm_repair: false
+  B_detectors:                   # ablation: B's fixed retries, but only on detector-typed retryable codes
+    inherit: B
+    detectors: true
+    retry_on: detected
+  C_direct:                      # MCP overhead: same as C but direct Python calls
+    inherit: C
+    transport: direct
+
+experiments:
+  core:                          # 50 x 4 x 3 x 3 = 1,800
+    configs: [A, B, C]
+    scenarios: [fault_free, timeout, malformed_json, inconsistent]
+    tasks: 50
+    seeds: [0, 1, 2]
+  trigger_source:                # 20 x 3 seeds x 3 modes = 180 (persistent faults, one fault type per task, rotating)
+    configs: [C]
+    trigger_modes: [none, agent, external]
+    scenarios: [timeout, malformed_json, inconsistent]
+    scenario_assignment: rotate
+    persistent: true
+    tasks: 20
+    seeds: [0, 1, 2]
+  ablation_no_llm_repair:        # 50 x 2 x 3 = 300  (adjust scenarios if you prefer a different split)
+    configs: [C_no_llm_repair]
+    scenarios: [malformed_json, inconsistent]
+    tasks: 50
+    seeds: [0, 1, 2]
+  ablation_b_detectors:          # 50 x 3 seeds = 150 (one fault type per task, rotating)
+    configs: [B_detectors]
+    scenarios: [timeout, malformed_json, inconsistent]
+    scenario_assignment: rotate
+    tasks: 50
+    seeds: [0, 1, 2]
+  mcp_overhead:                  # 50 x 3 = 150, fault-free
+    configs: [C_direct]
+    scenarios: [fault_free]
+    tasks: 50
+    seeds: [0, 1, 2]
+
+estimate:                        # for --dry-run cost estimates
+  input_tokens_per_run: 3500
+  output_tokens_per_run: 500
