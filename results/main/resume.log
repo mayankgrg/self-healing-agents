@@ -1,0 +1,7 @@
+uv run python experiments/run_matrix.py --experiment all --out results/main --workers 4 --resume
+resume: 1551 runs already done
+Running 1029 runs (all) with provider=anthropic model=claude-haiku-5-5 workers=4
+-> results/main
+runs ━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1029/1029 0:30:22 success=799 fail=230 errors=0
+Spend so far in results/main: $3.3330 (22,307,938 in / 2,204,415 out tokens)
+Done. Next: uv run python experiments/analyze.py --results results/main

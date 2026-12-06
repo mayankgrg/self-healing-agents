@@ -133,7 +133,7 @@ def main() -> None:
            blocks.to_markdown() if not blocks.empty else "_none_", "",
            "Unsafe writes in A/B that guardrails would have prevented = duplicates + unvalidated (invalid) writes; "
            "see `unsafe_duplicate` / `unsafe_invalid` columns in runs.jsonl.", "",
-           "Hold-threshold replay:", "", gr.pivot_table(index=["config"], columns="threshold", values="hold_rate")
+           "Hold-threshold replay:", "", gr.pivot_table(index=["experiment", "config"], columns="threshold", values="hold_rate")
            .to_markdown(), ""]
 
     ov = df[df["experiment"] == "mcp_overhead"]

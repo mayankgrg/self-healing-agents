@@ -1,0 +1,190 @@
+{
+  "data": {
+    "invoices_path": "data/invoices.json",
+    "n_invoices": 50,
+    "generator_seed": 7
+  },
+  "llm": {
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "max_tokens": 4096,
+    "effort": "low",
+    "price_per_mtok": {
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5
+      },
+      "claude-sonnet-5-5": {
+        "input": 2.0,
+        "output": 10.0
+      },
+      "claude-opus-5-5": {
+        "input": 4.0,
+        "output": 20.0
+      }
+    },
+    "max_usd": 15.0
+  },
+  "timeouts": {
+    "watchdog_deadline_s": 1.0,
+    "fault_delay_s": 1.5
+  },
+  "budgets": {
+    "retry_attempts": 3,
+    "backoff_s": 0.25,
+    "max_tool_calls": 16,
+    "max_tokens": 24000,
+    "max_wall_s": 120,
+    "max_pullbacks": 1,
+    "max_llm_reprompts": 1,
+    "no_progress_window": 3
+  },
+  "guardrails": {
+    "hold_threshold": 5000,
+    "replay_thresholds": [
+      1000,
+      2500,
+      5000,
+      10000
+    ]
+  },
+  "policies": {
+    "A": {
+      "retry_attempts": 1,
+      "retry_on": "all",
+      "detectors": false,
+      "typed_recovery": false,
+      "llm_repair": false,
+      "guardrails": false,
+      "pullback": "none",
+      "transport": "mcp"
+    },
+    "B": {
+      "retry_attempts": 3,
+      "retry_on": "all",
+      "detectors": false,
+      "typed_recovery": false,
+      "llm_repair": false,
+      "guardrails": false,
+      "pullback": "none",
+      "transport": "mcp"
+    },
+    "C": {
+      "retry_attempts": 3,
+      "retry_on": "typed",
+      "detectors": true,
+      "typed_recovery": true,
+      "llm_repair": true,
+      "guardrails": true,
+      "pullback": "external",
+      "transport": "mcp"
+    },
+    "C_no_llm_repair": {
+      "inherit": "C",
+      "llm_repair": false
+    },
+    "B_detectors": {
+      "inherit": "B",
+      "detectors": true,
+      "retry_on": "detected"
+    },
+    "C_direct": {
+      "inherit": "C",
+      "transport": "direct"
+    }
+  },
+  "experiments": {
+    "core": {
+      "configs": [
+        "A",
+        "B",
+        "C"
+      ],
+      "scenarios": [
+        "fault_free",
+        "timeout",
+        "malformed_json",
+        "inconsistent"
+      ],
+      "tasks": 50,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "trigger_source": {
+      "configs": [
+        "C"
+      ],
+      "trigger_modes": [
+        "none",
+        "agent",
+        "external"
+      ],
+      "scenarios": [
+        "timeout",
+        "malformed_json",
+        "inconsistent"
+      ],
+      "scenario_assignment": "rotate",
+      "persistent": true,
+      "tasks": 20,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ablation_no_llm_repair": {
+      "configs": [
+        "C_no_llm_repair"
+      ],
+      "scenarios": [
+        "malformed_json",
+        "inconsistent"
+      ],
+      "tasks": 50,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ablation_b_detectors": {
+      "configs": [
+        "B_detectors"
+      ],
+      "scenarios": [
+        "timeout",
+        "malformed_json",
+        "inconsistent"
+      ],
+      "scenario_assignment": "rotate",
+      "tasks": 50,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "mcp_overhead": {
+      "configs": [
+        "C_direct"
+      ],
+      "scenarios": [
+        "fault_free"
+      ],
+      "tasks": 50,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "estimate": {
+    "input_tokens_per_run": 3500,
+    "output_tokens_per_run": 500
+  }
+}
