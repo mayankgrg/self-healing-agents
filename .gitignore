@@ -12,3 +12,6 @@ results/*/traces/
 .DS_Store
 results/pilot/
 results/pilot_v1/
+
+# reference material from another team; never commit
+example project/
