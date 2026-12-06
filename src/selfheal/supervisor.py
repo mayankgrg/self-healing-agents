@@ -72,9 +72,11 @@ class RunContext:
 class Supervisor:
     RETRYABLE = {"TIMEOUT", "PARSE"}
 
-    def __init__(self, policy: dict, gw: Gateway, bus: EventBus, ctx: RunContext, tracer, trigger_mode: str):
+    def __init__(self, policy: dict, gw: Gateway, bus: EventBus, ctx: RunContext, tracer, trigger_mode: str,
+                 allowed: set[str] | None = None):
         self.p, self.gw, self.bus, self.ctx, self.tracer = policy, gw, bus, ctx, tracer
         self.trigger_mode = trigger_mode
+        self.allowed = allowed  # tools the LLM may call this run; anything else is refused
         self.det = Detectors(ctx.budgets["no_progress_window"])
 
     # ---------------- helpers ----------------
@@ -117,6 +119,10 @@ class Supervisor:
     # ---------------- main entry ----------------
     async def execute(self, name: str, args: dict) -> ToolOutcome:
         c, p = self.ctx, self.p
+        if self.allowed is not None and name not in self.allowed:
+            c.tool_calls += 1
+            self.tracer.log("refused_tool_call", name=name)
+            return ToolOutcome(name, args, False, "", None, "UNKNOWN_TOOL", f"tool {name!r} is not available")
         if name == "emergency_pullback":  # agent-invoked pullback (trigger_mode == agent)
             out = await self.gw.call(name, args)
             c.tool_calls += 1

@@ -27,7 +27,7 @@
     "subtotal": 55092.16,
     "tax": 2754.61,
     "total": 57846.77,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0002",
@@ -81,7 +81,7 @@
     "subtotal": 470.93,
     "tax": 47.09,
     "total": 518.02,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0004",
@@ -321,7 +321,7 @@
     "subtotal": 194.45,
     "tax": 9.72,
     "total": 204.17,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0013",
@@ -387,7 +387,7 @@
     "subtotal": 2844.99,
     "tax": 142.25,
     "total": 2987.24,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0015",
@@ -429,7 +429,7 @@
     "subtotal": 60784.26,
     "tax": 6078.43,
     "total": 66862.69,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0017",
@@ -477,7 +477,7 @@
     "subtotal": 562.3,
     "tax": 28.12,
     "total": 590.42,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0019",
@@ -759,7 +759,7 @@
     "subtotal": 1924.51,
     "tax": 192.45,
     "total": 2116.96,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0030",
@@ -987,7 +987,7 @@
     "subtotal": 1990.86,
     "tax": 99.54,
     "total": 2090.4,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0039",
@@ -1065,7 +1065,7 @@
     "subtotal": 4092.64,
     "tax": 204.63,
     "total": 4297.27,
-    "_date_format": "%m/%d/%Y"
+    "_date_format": "%d %B %Y"
   },
   {
     "invoice_id": "INV-0041",

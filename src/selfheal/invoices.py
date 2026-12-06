@@ -29,7 +29,8 @@ ITEMS = [
     ("Office cleaning (visit)", 90, 300), ("Catering (per head)", 12, 45), ("Courier delivery", 15, 80),
     ("Legal review (hour)", 180, 650), ("Software license (seat)", 10, 120), ("Security patrol (shift)", 150, 500),
 ]
-DATE_FORMATS = ["%Y-%m-%d", "%B %d, %Y", "%d %b %Y", "%m/%d/%Y"]
+# All unambiguous (no numeric day/month order); the agent must still normalise them to ISO.
+DATE_FORMATS = ["%Y-%m-%d", "%B %d, %Y", "%d %b %Y", "%d %B %Y"]
 TAX_RATES = [0.0, 0.05, 0.0825, 0.10]
 
 

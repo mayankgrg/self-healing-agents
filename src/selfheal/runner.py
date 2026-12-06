@@ -60,13 +60,12 @@ async def run_task(spec: RunSpec, cfg: dict, gw: Gateway, llm_factory: Callable,
                    hold_threshold=cfg["guardrails"]["hold_threshold"])
     ctx = RunContext(spec.run_id, spec.invoice_id, idem, budgets)
     bus = EventBus()
-    sup = Supervisor(policy, gw, bus, ctx, tracer, spec.trigger_mode)
-
     visible = set(WORKFLOW_TOOLS)
     system = SYSTEM_PROMPT
     if spec.trigger_mode == "agent":
         visible.add("emergency_pullback")
         system += AGENT_PULLBACK_HINT
+    sup = Supervisor(policy, gw, bus, ctx, tracer, spec.trigger_mode, allowed=visible)
     tools = await gw.tools_for_llm(visible)
     base_prompt = TASK_PROMPT.format(invoice_id=spec.invoice_id, idempotency_key=idem)
 

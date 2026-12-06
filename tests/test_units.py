@@ -54,6 +54,15 @@ def test_deterministic_repair():
     assert records_equal(deterministic_repair(broken), gt)
 
 
+async def test_hidden_and_admin_tools_refused(cfg, tmp_path):
+    from selfheal.gateway import DirectGateway
+
+    gw = DirectGateway(ToolService(tmp_path / "r.db", cfg["data"]["invoices_path"], "s", 0.0))
+    for name in ("admin_end_run", "admin_mark_repaired", "__init__", "_db"):
+        out = await gw.call(name, {})
+        assert out.error_code == "UNKNOWN_TOOL", name
+
+
 def test_guardrails(cfg, tmp_path):
     svc = ToolService(tmp_path / "r.db", cfg["data"]["invoices_path"], "s", 0.0)
     inv = svc.invoices["INV-0002"]

@@ -11,3 +11,4 @@ results/demo/
 results/*/traces/
 .DS_Store
 results/pilot/
+results/pilot_v1/

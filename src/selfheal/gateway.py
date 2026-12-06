@@ -17,7 +17,7 @@ import time
 from contextlib import AsyncExitStack
 from dataclasses import dataclass, field
 
-from .tools_impl import ADMIN_TOOLS, ToolService
+from .tools_impl import ADMIN_TOOLS, ALL_TOOLS, ToolService
 
 
 @dataclass
@@ -90,6 +90,8 @@ class Gateway:
 
     async def call(self, name: str, args: dict, deadline_s: float | None = None) -> ToolOutcome:
         deadline = deadline_s or self.deadline_s
+        if name in ADMIN_TOOLS or name not in ALL_TOOLS:  # admin tools are reachable only via admin()
+            return ToolOutcome(name, args, False, "", None, "UNKNOWN_TOOL", f"tool {name!r} is not available")
         t0 = time.perf_counter()
         try:
             text, is_error = await asyncio.wait_for(self._raw_call(name, args), timeout=deadline)
@@ -102,6 +104,8 @@ class Gateway:
         return interpret(name, args, text, is_error, time.perf_counter() - t0)
 
     async def admin(self, name: str, **args) -> dict:
+        if name not in ADMIN_TOOLS:
+            raise ValueError(f"{name!r} is not an admin tool")
         text, _ = await self._raw_call(name, args)
         return json.loads(text)
 
@@ -150,6 +154,7 @@ class DirectGateway(Gateway):
 
         self.svc = svc
         self._server = build_server(svc)  # only used to expose identical tool schemas
+        self._handlers = {n: getattr(svc, n) for n in ALL_TOOLS}  # explicit dispatch table, no getattr on input
 
     async def __aenter__(self):
         return self
@@ -161,7 +166,9 @@ class DirectGateway(Gateway):
         return await self._server.list_tools()
 
     async def _raw_call(self, name: str, args: dict) -> tuple[str, bool]:
-        fn = getattr(self.svc, name)
+        fn = self._handlers.get(name)
+        if fn is None:
+            raise ValueError(f"unknown tool {name!r}")
         return await asyncio.to_thread(fn, **args), False
 
 

@@ -194,7 +194,7 @@ class ToolService:
         if not trusted or trusted.get("invoice_id") != d["invoice_id"]:
             return []
         return [f"{k}: checkpoint={trusted.get(k)!r} vs record={d[k]!r}"
-                for k in ("vendor_name", "invoice_date", "total") if canonical({k: trusted.get(k)}) != canonical({k: d[k]})]
+                for k in d if canonical({k: trusted.get(k)}) != canonical({k: d[k]})]
 
     @_safe
     def write_record(self, record: dict, validation_token: str | None = None,
@@ -312,3 +312,4 @@ class ToolService:
 WORKFLOW_TOOLS = ("read_invoice", "validate_invoice", "write_record")
 RECOVERY_TOOLS = ("save_checkpoint", "restore_checkpoint", "emergency_pullback", "request_human_review")
 ADMIN_TOOLS = ("admin_begin_run", "admin_mark_repaired", "admin_mark_terminated", "admin_end_run")
+ALL_TOOLS = WORKFLOW_TOOLS + RECOVERY_TOOLS + ADMIN_TOOLS

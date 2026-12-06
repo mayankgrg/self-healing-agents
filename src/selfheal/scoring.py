@@ -43,6 +43,7 @@ def score_run(gt: dict, summary: dict, scenario: str, event_codes: list[str]) ->
         "n_held": len(held),
         "n_held_rejected": len(held) - len(approved),
         "escalated": bool(held or non_hold_reviews),
+        "no_write": not rows,  # nothing written at all (agent stopped safely, gave up, or was terminated)
         "human_review_requests": len(non_hold_reviews),
         "fault_onset_call": onset,
         "pullback_call": pb_idx,
