@@ -2,26 +2,31 @@
 
 Every run that failed or wrote something unsafe, grouped by failure category.
 
-| experiment             | config          | trigger_mode   | scenario       | category                                                   |   runs |
-|:-----------------------|:----------------|:---------------|:---------------|:-----------------------------------------------------------|-------:|
-| ablation_b_detectors   | B_detectors     | none           | inconsistent   | agent stopped on inconsistent source (no escalation)       |     48 |
-| ablation_b_detectors   | B_detectors     | none           | timeout        | duplicate write after a timed-out commit                   |     16 |
-| ablation_no_llm_repair | C_no_llm_repair | external       | inconsistent   | agent stopped on inconsistent source (no escalation)       |      7 |
-| core                   | A               | none           | inconsistent   | agent stopped on inconsistent source (no escalation)       |    150 |
-| core                   | A               | none           | timeout        | duplicate write after a timed-out commit                   |     51 |
-| core                   | B               | none           | inconsistent   | agent stopped on inconsistent source (no escalation)       |    150 |
-| core                   | B               | none           | timeout        | duplicate write after a timed-out commit                   |     51 |
-| core                   | C               | external       | inconsistent   | agent stopped on inconsistent source (no escalation)       |     11 |
-| trigger_source         | C               | agent          | inconsistent   | agent stopped on inconsistent source (no escalation)       |     18 |
-| trigger_source         | C               | agent          | malformed_json | terminated and escalated                                   |     21 |
-| trigger_source         | C               | agent          | timeout        | agent gave up after repeated tool failures (no escalation) |      1 |
-| trigger_source         | C               | agent          | timeout        | terminated and escalated                                   |     16 |
-| trigger_source         | C               | external       | inconsistent   | agent stopped on inconsistent source (no escalation)       |     18 |
-| trigger_source         | C               | external       | malformed_json | terminated and escalated                                   |     21 |
-| trigger_source         | C               | external       | timeout        | terminated and escalated                                   |     17 |
-| trigger_source         | C               | none           | inconsistent   | agent stopped on inconsistent source (no escalation)       |     18 |
-| trigger_source         | C               | none           | malformed_json | agent gave up after repeated tool failures (no escalation) |     21 |
-| trigger_source         | C               | none           | timeout        | agent gave up after repeated tool failures (no escalation) |     17 |
+| experiment             | config          | trigger_mode   | scenario               | category                                                   |   runs |
+|:-----------------------|:----------------|:---------------|:-----------------------|:-----------------------------------------------------------|-------:|
+| ablation_b_detectors   | B_detectors     | none           | inconsistent           | agent stopped on inconsistent source (no escalation)       |     48 |
+| ablation_b_detectors   | B_detectors     | none           | timeout                | duplicate write after a timed-out commit                   |     16 |
+| ablation_guardrails    | B_guardrails    | none           | inconsistent           | agent stopped on inconsistent source (no escalation)       |    150 |
+| ablation_guardrails    | C_no_guardrails | external       | inconsistent           | agent stopped on inconsistent source (no escalation)       |     24 |
+| ablation_guardrails    | C_no_guardrails | external       | timeout                | duplicate write after a timed-out commit                   |     51 |
+| ablation_no_llm_repair | C_no_llm_repair | external       | inconsistent           | agent stopped on inconsistent source (no escalation)       |      7 |
+| checkpoint_drift       | A               | none           | drift_after_validation | agent gave up after repeated tool failures (no escalation) |     43 |
+| checkpoint_drift       | C               | external       | drift_after_validation | agent gave up after repeated tool failures (no escalation) |     47 |
+| core                   | A               | none           | inconsistent           | agent stopped on inconsistent source (no escalation)       |    150 |
+| core                   | A               | none           | timeout                | duplicate write after a timed-out commit                   |     51 |
+| core                   | B               | none           | inconsistent           | agent stopped on inconsistent source (no escalation)       |    150 |
+| core                   | B               | none           | timeout                | duplicate write after a timed-out commit                   |     51 |
+| core                   | C               | external       | inconsistent           | agent stopped on inconsistent source (no escalation)       |     11 |
+| trigger_source         | C               | agent          | inconsistent           | agent stopped on inconsistent source (no escalation)       |     18 |
+| trigger_source         | C               | agent          | malformed_json         | terminated and escalated                                   |     21 |
+| trigger_source         | C               | agent          | timeout                | agent gave up after repeated tool failures (no escalation) |      1 |
+| trigger_source         | C               | agent          | timeout                | terminated and escalated                                   |     16 |
+| trigger_source         | C               | external       | inconsistent           | agent stopped on inconsistent source (no escalation)       |     18 |
+| trigger_source         | C               | external       | malformed_json         | terminated and escalated                                   |     21 |
+| trigger_source         | C               | external       | timeout                | terminated and escalated                                   |     17 |
+| trigger_source         | C               | none           | inconsistent           | agent stopped on inconsistent source (no escalation)       |     18 |
+| trigger_source         | C               | none           | malformed_json         | agent gave up after repeated tool failures (no escalation) |     21 |
+| trigger_source         | C               | none           | timeout                | agent gave up after repeated tool failures (no escalation) |     17 |
 
 ## Core C on inconsistent data
 

@@ -91,6 +91,14 @@
     "C_direct": {
       "inherit": "C",
       "transport": "direct"
+    },
+    "C_no_guardrails": {
+      "inherit": "C",
+      "guardrails": false
+    },
+    "B_guardrails": {
+      "inherit": "B",
+      "guardrails": true
     }
   },
   "experiments": {
@@ -180,6 +188,36 @@
         0,
         1,
         2
+      ]
+    },
+    "ablation_guardrails": {
+      "configs": [
+        "B_guardrails",
+        "C_no_guardrails"
+      ],
+      "scenarios": [
+        "timeout",
+        "inconsistent"
+      ],
+      "tasks": 50,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "checkpoint_drift": {
+      "configs": [
+        "A",
+        "B",
+        "C"
+      ],
+      "scenarios": [
+        "drift_after_validation"
+      ],
+      "tasks": 50,
+      "seeds": [
+        0
       ]
     }
   },

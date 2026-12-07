@@ -21,8 +21,11 @@ explanation. No record is written, so nothing unsafe happens, but no human-revie
 either: escalation in the harness is tied to termination and pullback, not to "the agent finished
 without writing".
 
-**Why C still fails 11 of 150.** In C the supervisor restores the trusted checkpoint, re-reads the
-source and asks the model to re-extract it. In 139 runs the re-read is clean and the record is written.
+**Why C still fails 11 of 150.** In C the supervisor re-reads the source and asks the model to
+re-extract it. (It also attempts a checkpoint restore, but in this scenario the fault hits the first read,
+before any record has validated, so no trusted checkpoint exists: all 354 restore attempts in the main
+runs returned `NO_CHECKPOINT`. The checkpoint path is exercised separately by the `checkpoint_drift`
+experiment.) In 139 runs the re-read is clean and the record is written.
 In the 11 failures the model sees two *different* totals across the two reads and, reasonably,
 declines to choose one ("the source document changed between reads"). All 11 are safe stops; none is
 an incorrect write.
@@ -83,3 +86,31 @@ on inconsistent data. C's gain costs about 2.8× the input tokens and 1.8× the 
 A minor issue visible in the trace: on the first `ARITH`, `restore_checkpoint` returns `NO_CHECKPOINT`
 because nothing has been validated yet. The re-read still works, so the result is unaffected, but the
 supervisor could skip the restore when no checkpoint exists.
+
+## Checkpoint drift (E5): the restore path, and a negative result
+
+`checkpoint_drift` (150 runs, A/B/C × 50 invoices, seed 0) is a separate test built to exercise the
+checkpoint restore. The ledger is down for the first 3 writes. That sends C into a `NO_PROGRESS`
+pullback, and the re-read afterwards returns an invoice that has been changed but whose arithmetic
+still adds up, so only the checkpoint check (`CONSIST`) can catch it.
+
+| Config | Success | No record written | Escalated | Unsafe writes | CONSIST / restore fired |
+|---|---|---|---|---|---|
+| A | 7/50 | 43 | 0 | 0 | 0 |
+| B | 50/50 | 0 | 0 | 0 | 0 |
+| C | 3/50 | 47 | 3 | 0 | 50 / 50 |
+
+The mechanism works: in all 50 C runs, `CONSIST` fired and `restore_checkpoint` returned the trusted
+record. But in 47 of those runs the model then refused to write it. Its final message compares the
+two sets of figures and says it won't commit values that differ from the document it just read
+(for example, run t02: "I won't write values that differ from the document"). It stopped safely,
+with no record written, but it did not call the escalate tool.
+
+B succeeds because its fixed retries reach the 4th write, which goes through, before it ever re-reads
+the changed source. So this scenario favours anything that keeps retrying the same write.
+
+**Reading:** asking the model to overwrite a fresh source read with a supervisor-supplied record is
+the wrong design. The model's refusal is arguably the right behaviour, since a tool result telling it
+to write figures it cannot see in the source looks just like an injection. The fix we would make is
+for the supervisor to hold the run for human review on a checkpoint conflict, rather than tell the
+model to substitute the record. We report the result as it is and did not retune the run to win it.

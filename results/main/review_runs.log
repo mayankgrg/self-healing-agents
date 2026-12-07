@@ -1,0 +1,12 @@
+resume: 2580 runs already done
+Running 600 runs (ablation_guardrails) with provider=anthropic 
+model=claude-haiku-5-5 workers=4 -> results/main
+runs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 600/600 0:16:52 success=426 fail=174 errors=0
+Spend so far in results/main: $4.1382 (27,616,017 in / 2,753,121 out tokens)
+Done. Next: uv run python experiments/analyze.py --results results/main
+resume: 3180 runs already done
+Running 150 runs (checkpoint_drift) with provider=anthropic 
+model=claude-haiku-5-5 workers=4 -> results/main
+runs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 150/150 0:09:14 success=60 fail=90 errors=0
+Spend so far in results/main: $4.4337 (29,479,254 in / 2,971,566 out tokens)
+Done. Next: uv run python experiments/analyze.py --results results/main
