@@ -15,3 +15,4 @@ results/pilot_v1/
 
 # reference material from another team; never commit
 example project/
+data/cord_raw/

@@ -1,0 +1,19 @@
+# Real-document workload: 53 CORD v2 receipts (real OCR text, human-labelled totals).
+# Same prompts, policies, budgets and scoring as config.yaml; only the data and the hold threshold change.
+# Build the data first:  make receipts
+base: config.yaml
+
+data:
+  invoices_path: data/receipts.json
+  n_invoices: 53
+
+guardrails:
+  hold_threshold: 68000          # IDR; set at the 80th percentile so ~20% are held, as with the synthetic $5,000
+  replay_thresholds: [20000, 40000, 68000, 100000]
+
+experiments:
+  real_receipts:                 # 53 x 4 x 3 x 1 = 636
+    configs: [A, B, C]
+    scenarios: [fault_free, timeout, malformed_json, inconsistent]
+    tasks: 53
+    seeds: [0]

@@ -1,0 +1,3231 @@
+[
+ {
+  "invoice_id": "INV-0001",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "J.STB PROMO",
+    "quantity": 1.0,
+    "unit_price": 17500.0,
+    "amount": 17500.0
+   },
+   {
+    "description": "Y.B.BAT",
+    "quantity": 1.0,
+    "unit_price": 46000.0,
+    "amount": 46000.0
+   },
+   {
+    "description": "Y.BASO PROM",
+    "quantity": 1.0,
+    "unit_price": 27500.0,
+    "amount": 27500.0
+   }
+  ],
+  "subtotal": 91000.0,
+  "tax": 0.0,
+  "total": 91000.0,
+  "_rows": [
+   [
+    "J.STB",
+    "PROMO",
+    "17500"
+   ],
+   [
+    "Y.B.BAT",
+    "46000"
+   ],
+   [
+    "Y.BASO",
+    "PROM",
+    "27500"
+   ],
+   [
+    "TOTAL",
+    "91000"
+   ],
+   [
+    "CASH",
+    "91000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/1"
+ },
+ {
+  "invoice_id": "INV-0002",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "JASMINE MT ( L )",
+    "quantity": 1.0,
+    "unit_price": 24000.0,
+    "amount": 24000.0
+   },
+   {
+    "description": "COCONUT JELLY ( L )",
+    "quantity": 1.0,
+    "unit_price": 4000.0,
+    "amount": 4000.0
+   }
+  ],
+  "subtotal": 28000.0,
+  "tax": 0.0,
+  "total": 28000.0,
+  "_rows": [
+   [
+    "1",
+    "JASMINE",
+    "MT",
+    "( L",
+    ")",
+    "24,000"
+   ],
+   [
+    "COCONUT",
+    "JELLY",
+    "( L",
+    ")",
+    "4,000"
+   ],
+   [
+    "SUB",
+    "TOTAL",
+    "28,000"
+   ],
+   [
+    "TOTAL",
+    "SAI",
+    "S",
+    "28,000"
+   ],
+   [
+    "TOTAL",
+    "ITEMS",
+    "1"
+   ],
+   [
+    "CASH",
+    "100,000"
+   ],
+   [
+    "CHANGE",
+    "72,000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   3
+  ],
+  "_source": "cord-v2/test/2"
+ },
+ {
+  "invoice_id": "INV-0003",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "DONAT GULA",
+    "quantity": 1.0,
+    "unit_price": 11000.0,
+    "amount": 11000.0
+   }
+  ],
+  "subtotal": 11000.0,
+  "tax": 0.0,
+  "total": 11000.0,
+  "_rows": [
+   [
+    "1X",
+    "@11000"
+   ],
+   [
+    "DONAT",
+    "GULA",
+    "11,000"
+   ],
+   [
+    "1.00xITEMs"
+   ],
+   [
+    "SUBTOTAL",
+    "11,000"
+   ],
+   [
+    "TOTAL",
+    "11,000"
+   ],
+   [
+    "CASH",
+    "11,000"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   1
+  ],
+  "_source": "cord-v2/test/3"
+ },
+ {
+  "invoice_id": "INV-0004",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "TRAD KY TOAST CARTE",
+    "quantity": 1.0,
+    "unit_price": 28182.0,
+    "amount": 28182.0
+   }
+  ],
+  "subtotal": 28182.0,
+  "tax": 2818.0,
+  "total": 31000.0,
+  "_rows": [
+   [
+    "TRAD",
+    "KY",
+    "TOAST",
+    "CARTE",
+    "28.182"
+   ],
+   [
+    "ITEMS",
+    "1.00"
+   ],
+   [
+    "SUBTTL",
+    "28.182"
+   ],
+   [
+    "PB-1",
+    "10%",
+    "2.818"
+   ],
+   [
+    "TOTAL",
+    "31.000"
+   ],
+   [
+    "CASH",
+    "31.000"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   1
+  ],
+  "_source": "cord-v2/test/5"
+ },
+ {
+  "invoice_id": "INV-0005",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Kupon 15",
+    "quantity": 1.0,
+    "unit_price": 100000.0,
+    "amount": 100000.0
+   },
+   {
+    "description": "ADD CHICKEN BOX",
+    "quantity": 1.0,
+    "unit_price": 909.0,
+    "amount": 909.0
+   }
+  ],
+  "subtotal": 100909.0,
+  "tax": 10091.0,
+  "total": 111000.0,
+  "_rows": [
+   [
+    "Kupon",
+    "15",
+    "100,000"
+   ],
+   [
+    "ADD",
+    "CHICKEN",
+    "BOX",
+    "909"
+   ],
+   [
+    "Subtotal",
+    "100,909"
+   ],
+   [
+    "PB1",
+    "(10%)",
+    "10,091"
+   ],
+   [
+    "Total",
+    "111,000"
+   ],
+   [
+    "Cash",
+    "Rp. 111,000"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   1
+  ],
+  "_source": "cord-v2/test/7"
+ },
+ {
+  "invoice_id": "INV-0006",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "CINNAMON SUGAR",
+    "quantity": 1.0,
+    "unit_price": 17000.0,
+    "amount": 17000.0
+   }
+  ],
+  "subtotal": 17000.0,
+  "tax": 0.0,
+  "total": 17000.0,
+  "_rows": [
+   [
+    "CINNAMON SUGAR"
+   ],
+   [
+    "1",
+    "x",
+    "17,000",
+    "17,000"
+   ],
+   [
+    "SUB TOTAL",
+    "17,000"
+   ],
+   [
+    "GRAND TOTAL",
+    "17,000"
+   ],
+   [
+    "CASH IDR",
+    "20,000"
+   ],
+   [
+    "CHANGE DUE",
+    "3,000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/10"
+ },
+ {
+  "invoice_id": "INV-0007",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "BANABERRY FRESH CREAM CAK",
+    "quantity": 1.0,
+    "unit_price": 230000.0,
+    "amount": 230000.0
+   }
+  ],
+  "subtotal": 230000.0,
+  "tax": 0.0,
+  "total": 230000.0,
+  "_rows": [
+   [
+    "1",
+    "BANABERRY",
+    "FRESH",
+    "CREAM",
+    "CAK",
+    "230,000"
+   ],
+   [
+    "TOTAL",
+    "CASH",
+    "230,000",
+    "230,000"
+   ],
+   [
+    "CHANGE",
+    "0"
+   ]
+  ],
+  "_total_pos": [
+   1,
+   2
+  ],
+  "_source": "cord-v2/test/11"
+ },
+ {
+  "invoice_id": "INV-0008",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Lemon Tea (L)",
+    "quantity": 1.0,
+    "unit_price": 25000.0,
+    "amount": 25000.0
+   },
+   {
+    "description": "Caramel Small",
+    "quantity": 1.0,
+    "unit_price": 38000.0,
+    "amount": 38000.0
+   }
+  ],
+  "subtotal": 63000.0,
+  "tax": 0.0,
+  "total": 63000.0,
+  "_rows": [
+   [
+    "1",
+    "Lemon",
+    "Tea",
+    "(L)",
+    "25.000"
+   ],
+   [
+    "1",
+    "Caramel",
+    "Small",
+    "38.000"
+   ],
+   [
+    "TOTAL",
+    "63.000"
+   ],
+   [
+    "CASH",
+    "70.000"
+   ],
+   [
+    "CHANGED",
+    "7.000"
+   ]
+  ],
+  "_total_pos": [
+   2,
+   1
+  ],
+  "_source": "cord-v2/test/15"
+ },
+ {
+  "invoice_id": "INV-0009",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Propolis Cair",
+    "quantity": 1.0,
+    "unit_price": 156000.0,
+    "amount": 156000.0
+   }
+  ],
+  "subtotal": 156000.0,
+  "tax": 0.0,
+  "total": 156000.0,
+  "_rows": [
+   [
+    "Propolis Cair",
+    "1"
+   ],
+   [
+    "156000"
+   ],
+   [
+    "156000"
+   ],
+   [
+    "Sub",
+    "Tofal"
+   ],
+   [
+    "156000"
+   ],
+   [
+    "Tunai"
+   ],
+   [
+    "156000"
+   ],
+   [
+    "Kembalian",
+    "Rp. 0"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   0
+  ],
+  "_source": "cord-v2/test/18"
+ },
+ {
+  "invoice_id": "INV-0010",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "NASI GOR SFD TLR",
+    "quantity": 1.0,
+    "unit_price": 35000.0,
+    "amount": 35000.0
+   },
+   {
+    "description": "ES TEH TAWAR",
+    "quantity": 1.0,
+    "unit_price": 3000.0,
+    "amount": 3000.0
+   }
+  ],
+  "subtotal": 38000.0,
+  "tax": 0.0,
+  "total": 38000.0,
+  "_rows": [
+   [
+    "1",
+    "35.000",
+    "Rp",
+    "35.000"
+   ],
+   [
+    "NASI",
+    "GOR",
+    "SFD",
+    "TLR"
+   ],
+   [
+    "1",
+    "3.000",
+    "Rp",
+    "3.000"
+   ],
+   [
+    "ES",
+    "TEH",
+    "TAWAR"
+   ],
+   [
+    "***TOTAL",
+    "Rp",
+    "38.000"
+   ],
+   [
+    "CASH",
+    "Rp",
+    "50.000"
+   ],
+   [
+    "CHANGE",
+    "Rp",
+    "12.000"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   2
+  ],
+  "_source": "cord-v2/test/21"
+ },
+ {
+  "invoice_id": "INV-0011",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "5001-Corn Flakes Cookies",
+    "quantity": 1.0,
+    "unit_price": 56000.0,
+    "amount": 56000.0
+   },
+   {
+    "description": "5003-Chokoreto Cookies",
+    "quantity": 1.0,
+    "unit_price": 62000.0,
+    "amount": 62000.0
+   },
+   {
+    "description": "6002-Plastic Bag Medium",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 118000.0,
+  "tax": 0.0,
+  "total": 118000.0,
+  "_rows": [
+   [
+    "5001-Corn",
+    "Flakes",
+    "Cookies"
+   ],
+   [
+    "Rp.56.000",
+    "x1",
+    "Rp.56.000"
+   ],
+   [
+    "5003-Chokoreto",
+    "Cookies"
+   ],
+   [
+    "Rp.62.000",
+    "x1",
+    "Rp.62.000"
+   ],
+   [
+    "6002-Plastic",
+    "Bag",
+    "Medium"
+   ],
+   [
+    "Rp.0",
+    "x1",
+    "Rp.0"
+   ],
+   [
+    "Total",
+    "Item:",
+    "3"
+   ],
+   [
+    "Total,",
+    "Rp.118.000"
+   ],
+   [
+    "Debet",
+    "Card",
+    "118.000"
+   ]
+  ],
+  "_total_pos": [
+   7,
+   1
+  ],
+  "_source": "cord-v2/test/24"
+ },
+ {
+  "invoice_id": "INV-0012",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "TWIST STRAWBERRY DONUT",
+    "quantity": 1.0,
+    "unit_price": 10000.0,
+    "amount": 10000.0
+   },
+   {
+    "description": "TLJ CROQUETTE",
+    "quantity": 1.0,
+    "unit_price": 17000.0,
+    "amount": 17000.0
+   },
+   {
+    "description": "POTATO PEPPER BAGEL",
+    "quantity": 1.0,
+    "unit_price": 16000.0,
+    "amount": 16000.0
+   }
+  ],
+  "subtotal": 43000.0,
+  "tax": 0.0,
+  "total": 43000.0,
+  "_rows": [
+   [
+    "1",
+    "TWIST",
+    "STRAWBERRY",
+    "DONUT",
+    "10,000"
+   ],
+   [
+    "1",
+    "TLJ",
+    "CROQUETTE",
+    "17,000"
+   ],
+   [
+    "1",
+    "POTATO",
+    "PEPPER",
+    "BAGEL",
+    "16,000"
+   ],
+   [
+    "TOTAL",
+    "43,000"
+   ],
+   [
+    "CASH",
+    "50,000"
+   ],
+   [
+    "CHANGE",
+    "7,000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/25"
+ },
+ {
+  "invoice_id": "INV-0013",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "PKT AYAM",
+    "quantity": 1.0,
+    "unit_price": 33000.0,
+    "amount": 33000.0
+   },
+   {
+    "description": "GULAI OTAK",
+    "quantity": 1.0,
+    "unit_price": 23000.0,
+    "amount": 23000.0
+   }
+  ],
+  "subtotal": 56000.0,
+  "tax": 5600.0,
+  "total": 61600.0,
+  "_rows": [
+   [
+    "PKT",
+    "AYAM",
+    "33,000"
+   ],
+   [
+    "GULAI",
+    "OTAK",
+    "23,000"
+   ],
+   [
+    "2.00",
+    "ITEMS"
+   ],
+   [
+    "SUBTOTAL",
+    "56,000"
+   ],
+   [
+    "TAX",
+    "10%",
+    "5,600"
+   ],
+   [
+    "TOTAL",
+    "61,600"
+   ],
+   [
+    "CHARGE5",
+    "61,600"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   1
+  ],
+  "_source": "cord-v2/test/27"
+ },
+ {
+  "invoice_id": "INV-0014",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "COLD OCHA",
+    "quantity": 1.0,
+    "unit_price": 10909.0,
+    "amount": 10909.0
+   },
+   {
+    "description": "BCA PROMO",
+    "quantity": 1.0,
+    "unit_price": 54455.0,
+    "amount": 54455.0
+   },
+   {
+    "description": "ABURA UDON SPICY",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   },
+   {
+    "description": ":-KAKE UDON",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   },
+   {
+    "description": "SKEWERED SHUMAI",
+    "quantity": 1.0,
+    "unit_price": 12727.0,
+    "amount": 12727.0
+   },
+   {
+    "description": "SKEWERED TOFU ROLL",
+    "quantity": 1.0,
+    "unit_price": 12727.0,
+    "amount": 12727.0
+   },
+   {
+    "description": "EBI TEMPURA",
+    "quantity": 1.0,
+    "unit_price": 13636.0,
+    "amount": 13636.0
+   },
+   {
+    "description": "KITSUNE UDON (KIDS)",
+    "quantity": 1.0,
+    "unit_price": 28182.0,
+    "amount": 28182.0
+   }
+  ],
+  "subtotal": 132636.0,
+  "tax": 13264.0,
+  "total": 145900.0,
+  "_rows": [
+   [
+    "COLD",
+    "OCHA",
+    "1",
+    "10,909"
+   ],
+   [
+    "BCA",
+    "PROMO",
+    "1",
+    "54,455"
+   ],
+   [
+    "ABURA",
+    "UDON",
+    "SPICY",
+    "1",
+    "0"
+   ],
+   [
+    ":-KAKE",
+    "UDON",
+    "1",
+    "0"
+   ],
+   [
+    "SKEWERED",
+    "SHUMAI",
+    "1",
+    "12,727"
+   ],
+   [
+    "SKEWERED",
+    "TOFU",
+    "ROLL",
+    "1",
+    "12,727"
+   ],
+   [
+    "EBI",
+    "TEMPURA",
+    "1",
+    "13,636"
+   ],
+   [
+    "KITSUNE",
+    "UDON",
+    "(KIDS)",
+    "1",
+    "28,182"
+   ],
+   [
+    "SUB,",
+    "TOTAL",
+    "132,636"
+   ],
+   [
+    "RESTAURANT",
+    "TAX",
+    "13,264"
+   ],
+   [
+    "GRAND",
+    "TOTAL"
+   ],
+   [
+    "~ BCA",
+    "EDC",
+    "[145,900]",
+    "145,900"
+   ]
+  ],
+  "_total_pos": [
+   11,
+   3
+  ],
+  "_source": "cord-v2/test/29"
+ },
+ {
+  "invoice_id": "INV-0015",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Kupon 3",
+    "quantity": 1.0,
+    "unit_price": 28636.0,
+    "amount": 28636.0
+   }
+  ],
+  "subtotal": 28636.0,
+  "tax": 2864.0,
+  "total": 31500.0,
+  "_rows": [
+   [
+    "Kupon",
+    "3",
+    "28,636"
+   ],
+   [
+    "Subtotal",
+    "28,636"
+   ],
+   [
+    "PB1",
+    "(10%)",
+    "2,864"
+   ],
+   [
+    "Dine",
+    "In",
+    "Total",
+    "31,500"
+   ],
+   [
+    "Cash",
+    "50,000"
+   ],
+   [
+    "Change",
+    "18,500"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   3
+  ],
+  "_source": "cord-v2/test/30"
+ },
+ {
+  "invoice_id": "INV-0016",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "THAI ICED GREEN TEA",
+    "quantity": 1.0,
+    "unit_price": 24000.0,
+    "amount": 24000.0
+   }
+  ],
+  "subtotal": 24000.0,
+  "tax": 0.0,
+  "total": 24000.0,
+  "_rows": [
+   [
+    "THAI",
+    "ICED",
+    "GREEN",
+    "TEA"
+   ],
+   [
+    "1",
+    "@24.000",
+    "24.000"
+   ],
+   [
+    "SUB-TOTAL",
+    "24.000"
+   ],
+   [
+    "GRANDTOTAL",
+    "24.000"
+   ],
+   [
+    "CASH",
+    "50.000"
+   ],
+   [
+    "CHANGED",
+    "26.000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/32"
+ },
+ {
+  "invoice_id": "INV-0017",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "XXL Crispy Chicken",
+    "quantity": 1.0,
+    "unit_price": 40000.0,
+    "amount": 40000.0
+   },
+   {
+    "description": "- Sedang",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 40000.0,
+  "tax": 0.0,
+  "total": 40000.0,
+  "_rows": [
+   [
+    "1",
+    "XXL",
+    "Crispy",
+    "Chicken",
+    "40,000"
+   ],
+   [
+    "1",
+    "- Sedang",
+    "0"
+   ],
+   [
+    "ITEMS:",
+    "1",
+    "40,000"
+   ],
+   [
+    "Total",
+    "40,000"
+   ],
+   [
+    "Cash",
+    "100,000",
+    "Change :",
+    "60,000"
+   ],
+   [
+    "Pay"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/36"
+ },
+ {
+  "invoice_id": "INV-0018",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Snack Lestari All",
+    "quantity": 2.0,
+    "unit_price": 27000.0,
+    "amount": 54000.0
+   },
+   {
+    "description": "Bakery Aneka Sisir Banana,Pizza,yoko,Mar mer,Daging,abon,keju,cokelat,dll",
+    "quantity": 2.0,
+    "unit_price": 7000.0,
+    "amount": 14000.0
+   }
+  ],
+  "subtotal": 68000.0,
+  "tax": 0.0,
+  "total": 68000.0,
+  "_rows": [
+   [
+    "Snack",
+    "Lestari",
+    "All"
+   ],
+   [
+    "2",
+    "27,000",
+    "54,000"
+   ],
+   [
+    "Bakery",
+    "Aneka",
+    "Sisir",
+    "Banana,Pizza,yoko,Mar"
+   ],
+   [
+    "mer,Daging,abon,keju,cokelat,dll"
+   ],
+   [
+    "2",
+    "7,000",
+    "14,000"
+   ],
+   [
+    "TOTAL",
+    "68,000"
+   ],
+   [
+    "CASH",
+    "100,000"
+   ],
+   [
+    "CHANGE",
+    "32,000"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   1
+  ],
+  "_source": "cord-v2/test/40"
+ },
+ {
+  "invoice_id": "INV-0019",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Chicken HCC. 1Pcs",
+    "quantity": 1.0,
+    "unit_price": 15000.0,
+    "amount": 15000.0
+   }
+  ],
+  "subtotal": 15000.0,
+  "tax": 1500.0,
+  "total": 16500.0,
+  "_rows": [
+   [
+    "1",
+    "Chicken",
+    "HCC.",
+    "1Pcs",
+    "15.000"
+   ],
+   [
+    "Sub",
+    "Total",
+    "15,000"
+   ],
+   [
+    "P.Rest",
+    "10",
+    "%",
+    "1,500"
+   ],
+   [
+    "Total",
+    "16,500"
+   ],
+   [
+    "Cash",
+    "50,000"
+   ],
+   [
+    "Kembali",
+    "33,500"
+   ],
+   [
+    "1",
+    "Items,"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/42"
+ },
+ {
+  "invoice_id": "INV-0020",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Combo 1",
+    "quantity": 1.0,
+    "unit_price": 30000.0,
+    "amount": 30000.0
+   }
+  ],
+  "subtotal": 30000.0,
+  "tax": 0.0,
+  "total": 30000.0,
+  "_rows": [
+   [
+    "1",
+    "Combo",
+    "1",
+    "30.000"
+   ],
+   [
+    "TOTAL",
+    "30.000"
+   ],
+   [
+    "CASH",
+    "50.000"
+   ],
+   [
+    "CHANGED",
+    "20.000"
+   ]
+  ],
+  "_total_pos": [
+   1,
+   1
+  ],
+  "_source": "cord-v2/test/44"
+ },
+ {
+  "invoice_id": "INV-0021",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Lemon Tea (L).",
+    "quantity": 1.0,
+    "unit_price": 25000.0,
+    "amount": 25000.0
+   },
+   {
+    "description": "Mike & Ike Original",
+    "quantity": 1.0,
+    "unit_price": 28000.0,
+    "amount": 28000.0
+   },
+   {
+    "description": "Mike & Berry",
+    "quantity": 1.0,
+    "unit_price": 28000.0,
+    "amount": 28000.0
+   },
+   {
+    "description": "Roti Keju Manis.",
+    "quantity": 1.0,
+    "unit_price": 7000.0,
+    "amount": 7000.0
+   }
+  ],
+  "subtotal": 88000.0,
+  "tax": 0.0,
+  "total": 88000.0,
+  "_rows": [
+   [
+    "1",
+    "Lemon",
+    "Tea",
+    "(L).",
+    "25.000"
+   ],
+   [
+    "1",
+    "Mike",
+    "&",
+    "Ike",
+    "Original",
+    "28.000"
+   ],
+   [
+    "1",
+    "Mike",
+    "&",
+    "Berry",
+    "28.000"
+   ],
+   [
+    "1",
+    "Roti",
+    "Keju",
+    "Manis.",
+    "7.000"
+   ],
+   [
+    "TOTAL",
+    "88,000"
+   ],
+   [
+    "CASH",
+    "88.000",
+    "0"
+   ],
+   [
+    "CHANGED"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   1
+  ],
+  "_source": "cord-v2/test/45"
+ },
+ {
+  "invoice_id": "INV-0022",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "S-Bubble Milk Tea",
+    "quantity": 1.0,
+    "unit_price": 20000.0,
+    "amount": 20000.0
+   },
+   {
+    "description": "S-Caramel Milk Tea",
+    "quantity": 1.0,
+    "unit_price": 20000.0,
+    "amount": 20000.0
+   }
+  ],
+  "subtotal": 40000.0,
+  "tax": 0.0,
+  "total": 40000.0,
+  "_rows": [
+   [
+    "1X",
+    "S-Bubble",
+    "Milk",
+    "Tea",
+    "@20,000",
+    "20,000"
+   ],
+   [
+    "100%"
+   ],
+   [
+    "1X",
+    "S-Caramel",
+    "Milk",
+    "Tea",
+    "@20,000",
+    "20,000"
+   ],
+   [
+    "100%"
+   ],
+   [
+    "Total:",
+    "40,000"
+   ],
+   [
+    "Cash:",
+    "40,000"
+   ],
+   [
+    "CHANGE",
+    "0"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   1
+  ],
+  "_source": "cord-v2/test/46"
+ },
+ {
+  "invoice_id": "INV-0023",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Ptgs Eggtart",
+    "quantity": 1.0,
+    "unit_price": 12000.0,
+    "amount": 12000.0
+   },
+   {
+    "description": "Choco Melt",
+    "quantity": 1.0,
+    "unit_price": 11000.0,
+    "amount": 11000.0
+   }
+  ],
+  "subtotal": 23000.0,
+  "tax": 0.0,
+  "total": 23000.0,
+  "_rows": [
+   [
+    "1",
+    "Ptgs",
+    "Eggtart",
+    "12,000"
+   ],
+   [
+    "1",
+    "Choco",
+    "Melt",
+    "11,000"
+   ],
+   [
+    "SUBTOTAL",
+    "23,000"
+   ],
+   [
+    "DUE",
+    "23,000"
+   ],
+   [
+    "CASH",
+    "50,000"
+   ],
+   [
+    "CHANGE",
+    "27,000"
+   ],
+   [
+    "TOTAL",
+    "QTY",
+    "2",
+    "ITEM",
+    "2",
+    "PCS"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/49"
+ },
+ {
+  "invoice_id": "INV-0024",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Superice Cauburry",
+    "quantity": 1.0,
+    "unit_price": 17727.0,
+    "amount": 17727.0
+   }
+  ],
+  "subtotal": 17727.0,
+  "tax": 1773.0,
+  "total": 19500.0,
+  "_rows": [
+   [
+    "1",
+    "Superice",
+    "Cauburry",
+    "17,727"
+   ],
+   [
+    "SubTulal:",
+    "17,727"
+   ],
+   [
+    "PB1:",
+    "1,773"
+   ],
+   [
+    "Total:",
+    "19,500"
+   ],
+   [
+    "Lash:",
+    "100,000"
+   ],
+   [
+    "Change:",
+    "80,500"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/50"
+ },
+ {
+  "invoice_id": "INV-0025",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "THAI ICED TEA",
+    "quantity": 1.0,
+    "unit_price": 20000.0,
+    "amount": 20000.0
+   },
+   {
+    "description": "THAI ICED TEA",
+    "quantity": 1.0,
+    "unit_price": 20000.0,
+    "amount": 20000.0
+   }
+  ],
+  "subtotal": 40000.0,
+  "tax": 0.0,
+  "total": 40000.0,
+  "_rows": [
+   [
+    "THAI",
+    "ICED",
+    "TEA"
+   ],
+   [
+    "1",
+    "@20.000",
+    "20.000"
+   ],
+   [
+    "THAI",
+    "ICED",
+    "TEA"
+   ],
+   [
+    "1",
+    "@20.000",
+    "20.000"
+   ],
+   [
+    "SUB-TOTAL",
+    "40.000"
+   ],
+   [
+    "GRANDTOTAL",
+    "40.000"
+   ],
+   [
+    "CASH",
+    "100.000"
+   ],
+   [
+    "CHANGED",
+    "60.000"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   1
+  ],
+  "_source": "cord-v2/test/52"
+ },
+ {
+  "invoice_id": "INV-0026",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "KACANG MERAH",
+    "quantity": 1.0,
+    "unit_price": 10000.0,
+    "amount": 10000.0
+   }
+  ],
+  "subtotal": 10000.0,
+  "tax": 0.0,
+  "total": 10000.0,
+  "_rows": [
+   [
+    "KACANG",
+    "MERAH",
+    "10,000"
+   ],
+   [
+    "SUBTOTAL",
+    "10,000"
+   ],
+   [
+    "TOTAL",
+    "10,000"
+   ],
+   [
+    "CASH",
+    "10,000"
+   ]
+  ],
+  "_total_pos": [
+   2,
+   1
+  ],
+  "_source": "cord-v2/test/54"
+ },
+ {
+  "invoice_id": "INV-0027",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "AIR MINERAL",
+    "quantity": 1.0,
+    "unit_price": 8181.0,
+    "amount": 8181.0
+   }
+  ],
+  "subtotal": 8181.0,
+  "tax": 818.0,
+  "total": 8999.0,
+  "_rows": [
+   [
+    "AIR",
+    "MINERAL",
+    "8,181"
+   ],
+   [
+    "SUBTOTAL",
+    "8,181"
+   ],
+   [
+    "TAX",
+    "818"
+   ],
+   [
+    "TL",
+    "8,999"
+   ],
+   [
+    "CASH",
+    "10,000"
+   ],
+   [
+    "CG",
+    "1,001"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/56"
+ },
+ {
+  "invoice_id": "INV-0028",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "PHO BO TAI",
+    "quantity": 1.0,
+    "unit_price": 55000.0,
+    "amount": 55000.0
+   }
+  ],
+  "subtotal": 55000.0,
+  "tax": 5500.0,
+  "total": 60500.0,
+  "_rows": [
+   [
+    "1",
+    "PHO",
+    "BO",
+    "TAI",
+    "55,000"
+   ],
+   [
+    "CASH",
+    "100,000"
+   ],
+   [
+    "Sub",
+    "Total:",
+    "55,000"
+   ],
+   [
+    "PB1",
+    "5,500"
+   ],
+   [
+    "Total:",
+    "60,500"
+   ],
+   [
+    "Pay:",
+    "100,000"
+   ],
+   [
+    "Change",
+    "Due:",
+    "39,500"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   1
+  ],
+  "_source": "cord-v2/test/58"
+ },
+ {
+  "invoice_id": "INV-0029",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "XXI Java Tea (M)",
+    "quantity": 1.0,
+    "unit_price": 18000.0,
+    "amount": 18000.0
+   },
+   {
+    "description": "Combo 2",
+    "quantity": 1.0,
+    "unit_price": 30000.0,
+    "amount": 30000.0
+   }
+  ],
+  "subtotal": 48000.0,
+  "tax": 0.0,
+  "total": 48000.0,
+  "_rows": [
+   [
+    "1",
+    "XXI",
+    "Java",
+    "Tea",
+    "(M)",
+    "18.000"
+   ],
+   [
+    "1",
+    "Combo",
+    "2",
+    "30.000"
+   ],
+   [
+    "TOTAL",
+    "48.000"
+   ],
+   [
+    "CASH",
+    "50.000"
+   ],
+   [
+    "CHANGED",
+    "2,000"
+   ]
+  ],
+  "_total_pos": [
+   2,
+   1
+  ],
+  "_source": "cord-v2/test/62"
+ },
+ {
+  "invoice_id": "INV-0030",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "SINGLE SCOOP",
+    "quantity": 1.0,
+    "unit_price": 16000.0,
+    "amount": 16000.0
+   }
+  ],
+  "subtotal": 16000.0,
+  "tax": 0.0,
+  "total": 16000.0,
+  "_rows": [
+   [
+    "SINGLE",
+    "SCOOP",
+    "16.000"
+   ],
+   [
+    "TOTAL",
+    "16.000"
+   ],
+   [
+    "CATEND",
+    "50.000"
+   ],
+   [
+    "CHANGE",
+    "34.000"
+   ]
+  ],
+  "_total_pos": [
+   1,
+   1
+  ],
+  "_source": "cord-v2/test/64"
+ },
+ {
+  "invoice_id": "INV-0031",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "PILLOW DURIA",
+    "quantity": 1.0,
+    "unit_price": 36364.0,
+    "amount": 36364.0
+   },
+   {
+    "description": "PLASTIK 25",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 36364.0,
+  "tax": 3636.0,
+  "total": 40000.0,
+  "_rows": [
+   [
+    "PILLOW",
+    "DURIA",
+    "36,364"
+   ],
+   [
+    "PLASTIK",
+    "25",
+    "0"
+   ],
+   [
+    "SUBTOTAL",
+    "36,364"
+   ],
+   [
+    "PD1",
+    "10%",
+    "10.000Z"
+   ],
+   [
+    "AMOUNT",
+    "3,636"
+   ],
+   [
+    "TOTAL",
+    "40,000"
+   ],
+   [
+    "CASH",
+    "50,000"
+   ],
+   [
+    "CHANGE",
+    "10,000"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   1
+  ],
+  "_source": "cord-v2/test/66"
+ },
+ {
+  "invoice_id": "INV-0032",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "ICED TT",
+    "quantity": 1.0,
+    "unit_price": 20000.0,
+    "amount": 20000.0
+   }
+  ],
+  "subtotal": 20000.0,
+  "tax": 0.0,
+  "total": 20000.0,
+  "_rows": [
+   [
+    "ICED",
+    "TT",
+    "20,000"
+   ],
+   [
+    "TOTAL",
+    "20,000"
+   ],
+   [
+    "CASH",
+    "50,000"
+   ],
+   [
+    "CHANGE",
+    "30,000"
+   ]
+  ],
+  "_total_pos": [
+   1,
+   1
+  ],
+  "_source": "cord-v2/test/68"
+ },
+ {
+  "invoice_id": "INV-0033",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Cuka Apel Tetes",
+    "quantity": 1.0,
+    "unit_price": 198000.0,
+    "amount": 198000.0
+   }
+  ],
+  "subtotal": 198000.0,
+  "tax": 0.0,
+  "total": 198000.0,
+  "_rows": [
+   [
+    "Cuka",
+    "Apel Tetes",
+    "1"
+   ],
+   [
+    "198000",
+    "198000"
+   ],
+   [
+    "Sub",
+    "Total"
+   ],
+   [
+    "198000"
+   ],
+   [
+    "Tunai",
+    "200200"
+   ],
+   [
+    "Kembalian",
+    "22000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   0
+  ],
+  "_source": "cord-v2/test/71"
+ },
+ {
+  "invoice_id": "INV-0034",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Choco Devil",
+    "quantity": 1.0,
+    "unit_price": 15909.0,
+    "amount": 15909.0
+   }
+  ],
+  "subtotal": 15909.0,
+  "tax": 1591.0,
+  "total": 17500.0,
+  "_rows": [
+   [
+    "1",
+    "Choco",
+    "Devil",
+    "15,909"
+   ],
+   [
+    "SubTotal:",
+    "15,909"
+   ],
+   [
+    "PB1:"
+   ],
+   [
+    "1,591"
+   ],
+   [
+    "Total:",
+    "cash:",
+    "17,500"
+   ],
+   [
+    "Change:",
+    "20,000"
+   ],
+   [
+    "2,500"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   2
+  ],
+  "_source": "cord-v2/test/72"
+ },
+ {
+  "invoice_id": "INV-0035",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "1001-Choco Bun",
+    "quantity": 1.0,
+    "unit_price": 22000.0,
+    "amount": 22000.0
+   },
+   {
+    "description": "6001-Plastic Bag Small",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 22000.0,
+  "tax": 0.0,
+  "total": 22000.0,
+  "_rows": [
+   [
+    "1001-Choco",
+    "Bun"
+   ],
+   [
+    "22.000",
+    "x1",
+    "22.000"
+   ],
+   [
+    "6001-Plastic",
+    "Bag",
+    "Small"
+   ],
+   [
+    "0",
+    "x1",
+    "0"
+   ],
+   [
+    "Total",
+    "Item:",
+    "2"
+   ],
+   [
+    "22.000"
+   ],
+   [
+    "Total."
+   ],
+   [
+    "Cash"
+   ],
+   [
+    "25.000"
+   ],
+   [
+    "Tendered:"
+   ],
+   [
+    "3.000"
+   ],
+   [
+    "Change:"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   0
+  ],
+  "_source": "cord-v2/test/73"
+ },
+ {
+  "invoice_id": "INV-0036",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "CHOCO PUFF",
+    "quantity": 1.0,
+    "unit_price": 29091.0,
+    "amount": 29091.0
+   },
+   {
+    "description": "CREAMY BEEF CLS FTC",
+    "quantity": 1.0,
+    "unit_price": 42727.0,
+    "amount": 42727.0
+   },
+   {
+    "description": "NEW ORIENTAL CHK RICE",
+    "quantity": 1.0,
+    "unit_price": 34545.0,
+    "amount": 34545.0
+   },
+   {
+    "description": "LIPTON PITCHER",
+    "quantity": 1.0,
+    "unit_price": 54545.0,
+    "amount": 54545.0
+   },
+   {
+    "description": "SC/P SUPER SUPREME",
+    "quantity": 1.0,
+    "unit_price": 47273.0,
+    "amount": 47273.0
+   },
+   {
+    "description": "CB/P BLACK PEPP BEEF",
+    "quantity": 1.0,
+    "unit_price": 48182.0,
+    "amount": 48182.0
+   }
+  ],
+  "subtotal": 256363.0,
+  "tax": 25637.0,
+  "total": 282000.0,
+  "_rows": [
+   [
+    "1",
+    "CHOCO",
+    "PUFF",
+    "29,091"
+   ],
+   [
+    "1",
+    "CREAMY",
+    "BEEF",
+    "CLS",
+    "FTC",
+    "42,727"
+   ],
+   [
+    "1",
+    "NEW",
+    "ORIENTAL",
+    "CHK",
+    "RICE",
+    "34,545"
+   ],
+   [
+    "1",
+    "LIPTON",
+    "PITCHER",
+    "54,545"
+   ],
+   [
+    "1",
+    "SC/P",
+    "SUPER",
+    "SUPREME",
+    "47,273"
+   ],
+   [
+    "1",
+    "CB/P",
+    "BLACK",
+    "PEPP",
+    "BEEF",
+    "48,182"
+   ],
+   [
+    "SUBTOTAL",
+    "256,363"
+   ],
+   [
+    "TAX",
+    "25,637"
+   ],
+   [
+    "TOTAL",
+    "282,000"
+   ]
+  ],
+  "_total_pos": [
+   8,
+   1
+  ],
+  "_source": "cord-v2/test/75"
+ },
+ {
+  "invoice_id": "INV-0037",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "TRIPPLE CHEESE",
+    "quantity": 1.0,
+    "unit_price": 17000.0,
+    "amount": 17000.0
+   }
+  ],
+  "subtotal": 17000.0,
+  "tax": 0.0,
+  "total": 17000.0,
+  "_rows": [
+   [
+    "TRIPPLE",
+    "CHEESE"
+   ],
+   [
+    "1",
+    "x",
+    "17,000",
+    "17,000"
+   ],
+   [
+    "SUB",
+    "TOTAL",
+    "17,000"
+   ],
+   [
+    "GRAND TOTAL",
+    "17,000"
+   ],
+   [
+    "CASH IDR",
+    "22,000"
+   ],
+   [
+    "CHANGE",
+    "DUE",
+    "5,000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/77"
+ },
+ {
+  "invoice_id": "INV-0038",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Lemon Tea (L)",
+    "quantity": 1.0,
+    "unit_price": 25000.0,
+    "amount": 25000.0
+   },
+   {
+    "description": "Extra Jelly Lychee",
+    "quantity": 1.0,
+    "unit_price": 5000.0,
+    "amount": 5000.0
+   }
+  ],
+  "subtotal": 30000.0,
+  "tax": 0.0,
+  "total": 30000.0,
+  "_rows": [
+   [
+    "1",
+    "Lemon",
+    "Tea",
+    "(L)",
+    "25.000"
+   ],
+   [
+    "1",
+    "Extra",
+    "Jelly",
+    "Lychee",
+    "5.000"
+   ],
+   [
+    "TOTAL",
+    "30.000"
+   ],
+   [
+    "CASH",
+    "30.000"
+   ],
+   [
+    "CHANGED",
+    "0"
+   ]
+  ],
+  "_total_pos": [
+   2,
+   1
+  ],
+  "_source": "cord-v2/test/78"
+ },
+ {
+  "invoice_id": "INV-0039",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "1001-Choco Bun",
+    "quantity": 1.0,
+    "unit_price": 22000.0,
+    "amount": 22000.0
+   },
+   {
+    "description": "6001-Plastic Bag Small",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 22000.0,
+  "tax": 0.0,
+  "total": 22000.0,
+  "_rows": [
+   [
+    "1001-Choco",
+    "Bun"
+   ],
+   [
+    "22.000",
+    "x1",
+    "22.000"
+   ],
+   [
+    "6001-Plastic",
+    "Bag",
+    "Small"
+   ],
+   [
+    "0",
+    "x1",
+    "0"
+   ],
+   [
+    "Total",
+    "Item:",
+    "2"
+   ],
+   [
+    "22.000"
+   ],
+   [
+    "22.000"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   0
+  ],
+  "_source": "cord-v2/test/79"
+ },
+ {
+  "invoice_id": "INV-0040",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Viet Milk Coffee",
+    "quantity": 1.0,
+    "unit_price": 25000.0,
+    "amount": 25000.0
+   }
+  ],
+  "subtotal": 25000.0,
+  "tax": 0.0,
+  "total": 25000.0,
+  "_rows": [
+   [
+    "1",
+    "Viet",
+    "Milk",
+    "Coffee",
+    "25,000"
+   ],
+   [
+    "+Ice"
+   ],
+   [
+    "+M"
+   ],
+   [
+    "Subtotal",
+    "25.000"
+   ],
+   [
+    "Total",
+    "25.000"
+   ],
+   [
+    "CASH",
+    "25.000"
+   ],
+   [
+    "Kembalian",
+    "0"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   1
+  ],
+  "_source": "cord-v2/test/80"
+ },
+ {
+  "invoice_id": "INV-0041",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "3002-Kyoto Choco Mochi",
+    "quantity": 2.0,
+    "unit_price": 14000.0,
+    "amount": 28000.0
+   },
+   {
+    "description": "1001-Choco Bun",
+    "quantity": 1.0,
+    "unit_price": 22000.0,
+    "amount": 22000.0
+   },
+   {
+    "description": "6001-Plastic Bag Small",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 50000.0,
+  "tax": 0.0,
+  "total": 50000.0,
+  "_rows": [
+   [
+    "3002-Kyoto",
+    "Choco",
+    "Mochi"
+   ],
+   [
+    "14.000",
+    "x2",
+    "28.000"
+   ],
+   [
+    "1001-Choco",
+    "Bun"
+   ],
+   [
+    "22.000",
+    "x1",
+    "22.000"
+   ],
+   [
+    "6001-Plastic",
+    "Bag",
+    "Small"
+   ],
+   [
+    "0",
+    "x1",
+    "0"
+   ],
+   [
+    "Total",
+    "Item:",
+    "4"
+   ],
+   [
+    "Total.",
+    "50.000"
+   ]
+  ],
+  "_total_pos": [
+   7,
+   1
+  ],
+  "_source": "cord-v2/test/81"
+ },
+ {
+  "invoice_id": "INV-0042",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Chocolate Log Cake",
+    "quantity": 1.0,
+    "unit_price": 115000.0,
+    "amount": 115000.0
+   },
+   {
+    "description": "Snowman Cake Chocolate",
+    "quantity": 1.0,
+    "unit_price": 60000.0,
+    "amount": 60000.0
+   },
+   {
+    "description": "Strawberry Log Cake",
+    "quantity": 2.0,
+    "unit_price": 105000.0,
+    "amount": 210000.0
+   }
+  ],
+  "subtotal": 385000.0,
+  "tax": 0.0,
+  "total": 385000.0,
+  "_rows": [
+   [
+    "Chocolate",
+    "Log",
+    "Cake",
+    "1x",
+    "115,000",
+    "115,000"
+   ],
+   [
+    "Snowman",
+    "Cake",
+    "Chocolate",
+    "1x",
+    "60,000",
+    "60,000"
+   ],
+   [
+    "Strawberry",
+    "Log",
+    "Cake",
+    "2x",
+    "105,000",
+    "210,000"
+   ],
+   [
+    "Sub",
+    "Total",
+    "385,000"
+   ],
+   [
+    "GRAND",
+    "TOTAL",
+    "385,000"
+   ],
+   [
+    "VISA",
+    "MASTER",
+    "385,000"
+   ],
+   [
+    "8213"
+   ],
+   [
+    "CHANGE",
+    "0"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   2
+  ],
+  "_source": "cord-v2/test/82"
+ },
+ {
+  "invoice_id": "INV-0043",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "COOKIES AND CREAM",
+    "quantity": 1.0,
+    "unit_price": 20909.0,
+    "amount": 20909.0
+   }
+  ],
+  "subtotal": 20909.0,
+  "tax": 2091.0,
+  "total": 23000.0,
+  "_rows": [
+   [
+    "1",
+    "COOKIES",
+    "AND",
+    "CREAM",
+    "20,909"
+   ],
+   [
+    "Subtotal",
+    "20,909"
+   ],
+   [
+    "PAJAK",
+    "10%",
+    "2,091"
+   ],
+   [
+    "1",
+    "Total",
+    "23,000"
+   ],
+   [
+    "Tendered",
+    "25.000"
+   ],
+   [
+    "Kembali",
+    "2.000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   2
+  ],
+  "_source": "cord-v2/test/83"
+ },
+ {
+  "invoice_id": "INV-0044",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Kroket",
+    "quantity": 1.0,
+    "unit_price": 12000.0,
+    "amount": 12000.0
+   },
+   {
+    "description": "Arem Arem",
+    "quantity": 2.0,
+    "unit_price": 12000.0,
+    "amount": 24000.0
+   }
+  ],
+  "subtotal": 36000.0,
+  "tax": 3600.0,
+  "total": 39600.0,
+  "_rows": [
+   [
+    "Kroket"
+   ],
+   [
+    "1x",
+    "@",
+    "12.000",
+    "12.000"
+   ],
+   [
+    "Arem",
+    "Arem"
+   ],
+   [
+    "2x",
+    "@",
+    "12.000",
+    "24.000"
+   ],
+   [
+    "Subtotal",
+    "Rp",
+    "36.000"
+   ],
+   [
+    "Tax",
+    "(10.0%)",
+    "Rp",
+    "3.600"
+   ],
+   [
+    "Total",
+    "Rp",
+    "39.600"
+   ],
+   [
+    "Other",
+    "Rp",
+    "39.600"
+   ]
+  ],
+  "_total_pos": [
+   6,
+   2
+  ],
+  "_source": "cord-v2/test/84"
+ },
+ {
+  "invoice_id": "INV-0045",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "Cheezemania",
+    "quantity": 1.0,
+    "unit_price": 9500.0,
+    "amount": 9500.0
+   },
+   {
+    "description": "Mamamia",
+    "quantity": 1.0,
+    "unit_price": 12500.0,
+    "amount": 12500.0
+   }
+  ],
+  "subtotal": 22000.0,
+  "tax": 0.0,
+  "total": 22000.0,
+  "_rows": [
+   [
+    "1",
+    "Cheezemania",
+    "9,500"
+   ],
+   [
+    "1",
+    "Mamamia",
+    "12,500"
+   ],
+   [
+    "SUBTOTAL",
+    "22,000"
+   ],
+   [
+    "DUE",
+    "22,000"
+   ],
+   [
+    "CASH",
+    "52,000"
+   ],
+   [
+    "CHANGE",
+    "30,000"
+   ],
+   [
+    "TOTAL",
+    "QTY",
+    "2",
+    "ITEM",
+    "2",
+    "PCS"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/86"
+ },
+ {
+  "invoice_id": "INV-0046",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "PHOTAI CHIN",
+    "quantity": 1.0,
+    "unit_price": 36500.0,
+    "amount": 36500.0
+   }
+  ],
+  "subtotal": 36500.0,
+  "tax": 3650.0,
+  "total": 40150.0,
+  "_rows": [
+   [
+    "1",
+    "PHOTAI",
+    "CHIN",
+    "36,500"
+   ],
+   [
+    "Sub",
+    "Total",
+    "36,500"
+   ],
+   [
+    "PB1",
+    "10.0%",
+    ":",
+    "3,650"
+   ],
+   [
+    "Grand",
+    "Total",
+    ":",
+    "40,150"
+   ],
+   [
+    "5183230101 CREDIT",
+    "CARD",
+    "40,150"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   3
+  ],
+  "_source": "cord-v2/test/87"
+ },
+ {
+  "invoice_id": "INV-0047",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "STIX ECLAIRS",
+    "quantity": 1.0,
+    "unit_price": 19000.0,
+    "amount": 19000.0
+   },
+   {
+    "description": "ALMOND CREAM CHEESE",
+    "quantity": 1.0,
+    "unit_price": 28000.0,
+    "amount": 28000.0
+   }
+  ],
+  "subtotal": 47000.0,
+  "tax": 0.0,
+  "total": 47000.0,
+  "_rows": [
+   [
+    "STIX",
+    "ECLAIRS"
+   ],
+   [
+    "1",
+    "x",
+    "19,000",
+    "19,000"
+   ],
+   [
+    "ALMOND CREAM CHEESE"
+   ],
+   [
+    "1",
+    "x",
+    "28,000",
+    "28,000"
+   ],
+   [
+    "SUB",
+    "TOTAL",
+    "47,000"
+   ],
+   [
+    "GRAND TOTAL",
+    "47,000"
+   ],
+   [
+    "VISA",
+    "8945",
+    "47,000"
+   ],
+   [
+    "CHANGE",
+    "DUE",
+    "0"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   1
+  ],
+  "_source": "cord-v2/test/88"
+ },
+ {
+  "invoice_id": "INV-0048",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "XXL Crispy Chicken",
+    "quantity": 1.0,
+    "unit_price": 40000.0,
+    "amount": 40000.0
+   },
+   {
+    "description": "Pedas sedikit",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 40000.0,
+  "tax": 0.0,
+  "total": 40000.0,
+  "_rows": [
+   [
+    "1",
+    "XXL",
+    "Crispy",
+    "Chicken",
+    "40,000"
+   ],
+   [
+    "1",
+    "Pedas",
+    "sedikit",
+    "0"
+   ],
+   [
+    "ITEMS:",
+    "1",
+    "40,000"
+   ],
+   [
+    "Total",
+    "40,000"
+   ],
+   [
+    "Pay",
+    "Cash",
+    "50,000",
+    "Change :",
+    "10,000"
+   ]
+  ],
+  "_total_pos": [
+   3,
+   1
+  ],
+  "_source": "cord-v2/test/89"
+ },
+ {
+  "invoice_id": "INV-0049",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "- TICKET CP",
+    "quantity": 4.0,
+    "unit_price": 60000.0,
+    "amount": 240000.0
+   }
+  ],
+  "subtotal": 240000.0,
+  "tax": 0.0,
+  "total": 240000.0,
+  "_rows": [
+   [
+    "901016",
+    "- TICKET",
+    "CP"
+   ],
+   [
+    "4",
+    "60.000",
+    "240,000"
+   ],
+   [
+    "TOTAL",
+    "(Qty=4.00)",
+    "240.000"
+   ],
+   [
+    "CASH",
+    "250.000"
+   ],
+   [
+    "CHANGE",
+    "10,000"
+   ]
+  ],
+  "_total_pos": [
+   2,
+   2
+  ],
+  "_source": "cord-v2/test/92"
+ },
+ {
+  "invoice_id": "INV-0050",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "THAI ICED TEA (L)",
+    "quantity": 1.0,
+    "unit_price": 16363.0,
+    "amount": 16363.0
+   }
+  ],
+  "subtotal": 16363.0,
+  "tax": 1636.0,
+  "total": 17999.0,
+  "_rows": [
+   [
+    "THAI",
+    "ICED",
+    "TEA",
+    "(L)"
+   ],
+   [
+    "1",
+    "X",
+    "16,363",
+    "16,363"
+   ],
+   [
+    "Jumlah",
+    "Item",
+    "1"
+   ],
+   [
+    "Sub",
+    "Total",
+    "16,363"
+   ],
+   [
+    "Pajak",
+    "Resto",
+    "1,636"
+   ],
+   [
+    "Grand",
+    "Total",
+    "17,999"
+   ]
+  ],
+  "_total_pos": [
+   5,
+   2
+  ],
+  "_source": "cord-v2/test/93"
+ },
+ {
+  "invoice_id": "INV-0051",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "BASO TAHU",
+    "quantity": 1.0,
+    "unit_price": 43181.0,
+    "amount": 43181.0
+   },
+   {
+    "description": "ES JERUK",
+    "quantity": 1.0,
+    "unit_price": 13000.0,
+    "amount": 13000.0
+   }
+  ],
+  "subtotal": 56181.0,
+  "tax": 5618.0,
+  "total": 61799.0,
+  "_rows": [
+   [
+    "BASO",
+    "TAHU",
+    "1",
+    "43,181",
+    "43,181"
+   ],
+   [
+    "ES",
+    "JERUK",
+    "1",
+    "13,000",
+    "13,000"
+   ],
+   [
+    "TOTAL",
+    "56,181"
+   ],
+   [
+    "TAX",
+    "10.00",
+    "%",
+    "5,618"
+   ],
+   [
+    "GRAND",
+    "TOTAL",
+    "61,799"
+   ],
+   [
+    "TUNAI",
+    "62,000"
+   ],
+   [
+    "KEMBALI",
+    "201"
+   ]
+  ],
+  "_total_pos": [
+   4,
+   2
+  ],
+  "_source": "cord-v2/test/95"
+ },
+ {
+  "invoice_id": "INV-0052",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "BBQ Chicken",
+    "quantity": 1.0,
+    "unit_price": 41000.0,
+    "amount": 41000.0
+   },
+   {
+    "description": "- Tidak Pedas",
+    "quantity": 1.0,
+    "unit_price": 0.0,
+    "amount": 0.0
+   }
+  ],
+  "subtotal": 41000.0,
+  "tax": 0.0,
+  "total": 41000.0,
+  "_rows": [
+   [
+    "1",
+    "BBQ",
+    "Chicken",
+    "41,000",
+    "0"
+   ],
+   [
+    "1",
+    "- Tidak",
+    "Pedas"
+   ],
+   [
+    "ITEMS:",
+    "1",
+    "41,000",
+    "41,000"
+   ],
+   [
+    "Total."
+   ],
+   [
+    "Pay",
+    "Cash",
+    "50,000",
+    "Change:",
+    "9,000"
+   ]
+  ],
+  "_total_pos": [
+   2,
+   2
+  ],
+  "_source": "cord-v2/test/96"
+ },
+ {
+  "invoice_id": "INV-0053",
+  "vendor_name": "CORD Store",
+  "invoice_date": "2019-01-01",
+  "currency": "IDR",
+  "line_items": [
+   {
+    "description": "BUBUR GO",
+    "quantity": 2.0,
+    "unit_price": 20000.0,
+    "amount": 40000.0
+   },
+   {
+    "description": "PUYUH GO",
+    "quantity": 1.0,
+    "unit_price": 6000.0,
+    "amount": 6000.0
+   },
+   {
+    "description": "SATE ATI GO",
+    "quantity": 3.0,
+    "unit_price": 3000.0,
+    "amount": 9000.0
+   }
+  ],
+  "subtotal": 55000.0,
+  "tax": 0.0,
+  "total": 55000.0,
+  "_rows": [
+   [
+    "2",
+    "20.000"
+   ],
+   [
+    "BUBUR",
+    "GO",
+    "40.000"
+   ],
+   [
+    "PUYUH",
+    "GO",
+    "6.000"
+   ],
+   [
+    "3",
+    "3.000"
+   ],
+   [
+    "SATE",
+    "ATI",
+    "GO",
+    "9.000"
+   ],
+   [
+    "6.00xITEMS"
+   ],
+   [
+    "TOTAL",
+    "55.000"
+   ],
+   [
+    "CASH",
+    "55.000"
+   ]
+  ],
+  "_total_pos": [
+   6,
+   1
+  ],
+  "_source": "cord-v2/test/97"
+ }
+]

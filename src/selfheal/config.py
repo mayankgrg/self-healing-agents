@@ -15,6 +15,13 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "experiments" / "config.yaml"
 
 
+def _merge(base: dict, over: dict) -> dict:
+    out = copy.deepcopy(base)
+    for k, v in over.items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) and k != "experiments" else v
+    return out
+
+
 def load_config(path: str | Path | None = None) -> dict:
     """Load the YAML config and apply .env overrides (model, spend cap)."""
     try:
@@ -23,8 +30,12 @@ def load_config(path: str | Path | None = None) -> dict:
         load_dotenv(ROOT / ".env")
     except ImportError:
         pass
-    with open(path or DEFAULT_CONFIG) as f:
+    path = Path(path or DEFAULT_CONFIG)
+    with open(path) as f:
         cfg = yaml.safe_load(f)
+    if "base" in cfg:  # a variant config: deep-merge it over its base file (sections it names replace keys)
+        with open(path.parent / cfg.pop("base")) as f:
+            cfg = _merge(yaml.safe_load(f), cfg)
     if os.getenv("SELFHEAL_MODEL"):
         cfg["llm"]["model"] = os.environ["SELFHEAL_MODEL"]
     if os.getenv("SELFHEAL_MAX_USD"):
