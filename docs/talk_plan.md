@@ -1,0 +1,38 @@
+# Demo talk plan: 15-minute slot including Q&A (Dec 8, 2026)
+
+Target: about 10:30 of talk and demo, then about 4:30 for questions. Speaker notes are in each slide's notes.
+
+| # | Slide | Time | Ends by | One line to land |
+|---|---|---|---|---|
+| 1 | Cover | 0:20 | 0:20 | A deterministic supervisor that knows *what kind* of failure happened beats blind retries. |
+| 2 | Problem | 1:00 | 1:20 | Three failure kinds need three responses: transient, bad data, side effects. |
+| 3 | Research questions | 0:45 | 2:05 | RQ1 recovery, RQ2 who triggers, RQ3 guardrails, each a hypothesis we could get wrong. |
+| 4 | Architecture | 1:00 | 3:05 | One LLM, one MCP server; faults injected inside tools; the supervisor decides, not the model. |
+| 5 | Recovery map | 0:45 | 3:50 | Each event type maps to one action, with a hard limit. |
+| 6 | Experiment design | 0:40 | 4:30 | 3,330 real-model runs, paired across A/B/C. |
+| 7 | RQ1 results | 1:00 | 5:30 | The gain is all on bad data; transient faults the model handles itself. |
+| 8 | RQ2 results | 0:45 | 6:15 | The supervisor pulls back in 3 calls against 6.9, at half the tokens. |
+| 9 | Attribution | 0:45 | 7:00 | Guardrails remove duplicates; typed recovery fixes bad data. These are separate effects. |
+| 10 | **Live demo** (`make demo`) | 2:30 | 9:30 | TIMEOUT → backoff → pullback → re-run → escalate → approve in the CLI. |
+| 11 | Limitations | 0:40 | 10:10 | 50 invoices, one model, one-shot faults, oracle reviewer, checkpoint conflicts. |
+| 12 | Takeaways | 0:20 | 10:30 | Type the failure, trigger from outside, guard the writes. Then questions. |
+
+## Demo fallback (decide within 20 s)
+1. `make demo` (live API). Run `make preflight-live` the morning of the demo.
+2. If the API or network fails: `make demo-mock` (scripted agent, no key).
+3. Last resort: the backup recording, **announced as a recording** (the rubric requires the label).
+
+## Likely questions → backup slide
+| Question | Slide |
+|---|---|
+| How does this relate to prior work? | sota |
+| Who is this for? | audience |
+| How do the guardrails work? / do holds block good records? | guardrails, rq3 |
+| How do you score success and safety? | metrics |
+| Does the LLM repair step matter? Is MCP slow? | extras |
+| What does it cost? How does it scale? | tradeoff |
+| Show one run end to end | case |
+| Why did runs fail? | errors |
+| Was the checkpoint restore ever tested? | drift |
+| Are 3 seeds × 50 invoices independent? | limits (invoice-level sign test, p ≈ 2×10⁻¹⁵) |
+| Did C win only because of guardrails? | attribution |
