@@ -1,0 +1,13 @@
+experiment,config,threshold,hold_rate
+real_receipts,A,20000.0,0.792
+real_receipts,A,40000.0,0.434
+real_receipts,A,68000.0,0.208
+real_receipts,A,100000.0,0.17
+real_receipts,B,20000.0,0.792
+real_receipts,B,40000.0,0.434
+real_receipts,B,68000.0,0.208
+real_receipts,B,100000.0,0.17
+real_receipts,C,20000.0,0.792
+real_receipts,C,40000.0,0.434
+real_receipts,C,68000.0,0.208
+real_receipts,C,100000.0,0.17

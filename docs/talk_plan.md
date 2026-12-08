@@ -11,11 +11,12 @@ Target: about 10:30 of talk and demo, then about 4:30 for questions. Speaker not
 | 5 | Recovery map | 0:45 | 3:50 | Each event type maps to one action, with a hard limit. |
 | 6 | Experiment design | 0:40 | 4:30 | 3,330 real-model runs, paired across A/B/C. |
 | 7 | RQ1 results | 1:00 | 5:30 | The gain is all on bad data; transient faults the model handles itself. |
-| 8 | RQ2 results | 0:45 | 6:15 | The supervisor pulls back in 3 calls against 6.9, at half the tokens. |
-| 9 | Attribution | 0:45 | 7:00 | Guardrails remove duplicates; typed recovery fixes bad data. These are separate effects. |
-| 10 | **Live demo** (`make demo`) | 2:30 | 9:30 | TIMEOUT → backoff → pullback → re-run → escalate → approve in the CLI. |
-| 11 | Limitations | 0:40 | 10:10 | 50 invoices, one model, one-shot faults, oracle reviewer, checkpoint conflicts. |
-| 12 | Takeaways | 0:20 | 10:30 | Type the failure, trigger from outside, guard the writes. Then questions. |
+| 8 | RQ2 results | 0:35 | 6:05 | The supervisor pulls back in 3 calls against 6.9, at half the tokens. |
+| 9 | Attribution | 0:35 | 6:40 | Guardrails remove duplicates; typed recovery fixes bad data. These are separate effects. |
+| 10 | Real receipts | 0:45 | 7:25 | On 53 real receipts both effects hold, but recovery wins less: 42% against 93% on synthetic. |
+| 11 | **Live demo** (`make demo`) | 2:20 | 9:45 | TIMEOUT → backoff → pullback → re-run → escalate → approve in the CLI. |
+| 12 | Limitations | 0:30 | 10:15 | 50 invoices, one model, one-shot faults, oracle reviewer, checkpoint conflicts. |
+| 13 | Takeaways | 0:20 | 10:35 | Type the failure, trigger from outside, guard the writes. Then questions. |
 
 ## Demo fallback (decide within 20 s)
 1. `make demo` (live API). Run `make preflight-live` the morning of the demo.
@@ -36,3 +37,4 @@ Target: about 10:30 of talk and demo, then about 4:30 for questions. Speaker not
 | Was the checkpoint restore ever tested? | drift |
 | Are 3 seeds × 50 invoices independent? | limits (invoice-level sign test, p ≈ 2×10⁻¹⁵) |
 | Did C win only because of guardrails? | attribution |
+| Is this only synthetic? | real (docs/real_receipts.md) |

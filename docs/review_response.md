@@ -11,6 +11,7 @@ Each point gives the finding, our check, and what we changed. Numbers come from 
 | 4 | Faults are one-shot | Yes | Disclosed as a limitation. Persistent faults (trigger experiment) cover the other extreme | Intermittent faults are untested |
 | 5 | Runs are not independent (same invoice × seeds) | Yes | Invoice-level cluster bootstrap plus sign test | C beats B on 50/50 invoices; sign test p ≈ 1.8×10⁻¹⁵; difference 0.232 [0.220, 0.242] |
 | 6 | 1,029 errored runs omitted; "-dirty" commit | Partly | Attempt-log disclosure added to the summary | All were API spend-limit 400s (1,026 with zero tool calls). Not a system failure; resumed runs replaced them. Code diff 965fb3b→f7b71bb is empty for src/config; "-dirty" came from untracked outputs |
+| 8 | Results rest on synthetic data only (follow-up review) | Yes | New real-document workload: 53 CORD v2 receipts (real OCR text, human labels), 636 runs. See docs/real_receipts.md | On bad data C succeeds on 22/53 receipts against 2/53 for A and B (20 pairs to 0, p = 1.9×10⁻⁶). Duplicate writes: 18 and 19 for A and B, 0 for C. C's bad-data success falls from 93% to 42% because the model often stops by itself before the supervisor sees an error. Faults are still injected |
 | 7 | Deliverables missing | Not a flaw | — | The deck exists (a claude.ai artifact). The report (Dec 10–13) and backup recording (Dec 7) are scheduled |
 
 ## Open items

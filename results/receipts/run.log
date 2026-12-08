@@ -1,0 +1,8 @@
+uv run python experiments/run_matrix.py --config experiments/config_receipts.yaml --experiment real_receipts --out results/receipts --workers 4 --resume
+Running 636 runs (real_receipts) with provider=anthropic model=claude-haiku-5-5 
+workers=4 -> results/receipts
+runs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 636/636 0:17:54 success=415 fail=221 errors=0
+Spend so far in results/receipts: $0.8285 (5,171,250 in / 622,768 out tokens)
+Done. Next: uv run python experiments/analyze.py --results results/receipts
+uv run python experiments/analyze.py --results results/receipts --thresholds 20000,40000,68000,100000
+Wrote results/receipts/summary/summary.md and CSV/figures

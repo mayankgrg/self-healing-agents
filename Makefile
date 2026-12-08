@@ -58,11 +58,16 @@ review:
 clean:
 	rm -rf results/smoke results/demo .pytest_cache
 
+RECEIPTS_SHA256 := 63b378ce7373ed2aad3354e8bc14909d2c8c02a9e0a79d57add9743ecc88c429
 receipts:         ## Fetch CORD v2 test labels (~0.7 MB JSON, no images) and build data/receipts.json
 	mkdir -p data/cord_raw
 	for off in 0 10 20 30 40 50 60 70 80 90; do \
 	  curl -sSf -o data/cord_raw/test_$$off.json "https://datasets-server.huggingface.co/rows?dataset=naver-clova-ix%2Fcord-v2&config=default&split=test&offset=$$off&length=10"; done
-	$(PY) -m selfheal.receipts --raw data/cord_raw --out data/receipts.json
+	$(PY) -m selfheal.receipts --raw data/cord_raw --out data/receipts.new.json
+	@# Untrusted upstream data reaches the model's prompt: accept it only if it matches the reviewed build.
+	@echo "$(RECEIPTS_SHA256)  data/receipts.new.json" | shasum -a 256 -c - \
+	  && mv data/receipts.new.json data/receipts.json \
+	  || (echo "receipts differ from the reviewed build; inspect data/receipts.new.json before using it"; exit 1)
 real:             ## Real-receipt experiment (636 runs)
 	$(PY) experiments/run_matrix.py --config experiments/config_receipts.yaml --experiment real_receipts --out results/receipts --workers $(WORKERS) --resume
 	$(PY) experiments/analyze.py --results results/receipts --thresholds 20000,40000,68000,100000
