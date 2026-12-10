@@ -1,0 +1,119 @@
+# Speaker script: 15-minute slot (Dec 11, 2026)
+
+Read it aloud a couple of times, then talk from the bold line on each slide. The script is about 950 words:
+roughly 7 minutes of speech, and 9–10 minutes with pauses, slide changes and the 18-second demo run. That
+leaves 5–6 minutes for questions. The per-slide times are upper limits. **[Bracketed]** lines are actions, not speech.
+
+---
+
+### 1 · Cover (0:20, ends 0:20)
+**When an agent's tools fail, a supervisor that knows *what kind* of failure happened recovers far more often than blind retries.**
+Hi, I'm [name]. My project is self-healing AI agents: fault-tolerant tool use with adaptive error recovery.
+
+### 2 · The problem (1:00, ends 1:20)
+**A plain retry fixes only some failures.**
+Tool-using agents fail in three different ways. Some failures are transient: a tool times out or returns
+broken JSON. Trying again usually works, and modern models already do that by themselves. Some failures
+are bad data: the line items don't add up to the total. Retrying repeats the same mistake; something has
+to go back and re-read the source. And some are side effects: a write times out *after* it already
+saved. A blind retry then saves the record twice, so the fix becomes the damage. Retry-everything treats
+all three the same way. That's the gap.
+
+### 3 · Research questions (0:45, ends 2:05)
+**Three questions, each with a hypothesis we could get wrong.**
+RQ1: does typed recovery beat fixed retries? We expected yes, but only on bad data. RQ2: should a
+deterministic supervisor or the agent itself trigger the pullback? We expected the supervisor to be
+faster and cheaper. RQ3: do guardrails stop unsafe writes without blocking good ones? The scope is one
+invoice workflow, one model, and faults we inject.
+
+### 4 · Architecture (1:00, ends 3:05)
+**The supervisor, not the model, decides the recovery.**
+There's one LLM agent, Claude Haiku, which calls tools on an MCP server. The faults are injected inside
+those tool handlers, so the agent sees them exactly as it would see real failures. Every tool result goes
+through a supervisor that classifies it into a typed event: timeout, parse error, schema error,
+arithmetic error, consistency error, budget, or no progress. When several fire at once, a fixed precedence
+picks one. Writes go to SQLite through guardrails, and anything the system can't fix is escalated to a
+human review queue.
+
+### 5 · Recovery map (0:45, ends 3:50)
+**Each event type gets its own bounded recovery.**
+A timeout gets backoff and up to three retries. A parse error gets one retry, then one re-prompt. Bad
+arithmetic means re-read the source and extract again. Budget exhaustion or no progress means an
+emergency pullback: cancel the attempt, re-run once, and then terminate and escalate. Every recovery has
+a hard cap, so the agent can never loop forever, and every decision is logged.
+
+### 6 · Experiment design (0:40, ends 4:30)
+**3,330 runs against a real model.**
+We compare three configurations. A has no supervisor recovery, B does fixed retries on any error, and C
+is typed recovery with guardrails. The core experiment is 50 invoices, four fault scenarios and three
+seeds, with each run paired across A, B and C on the same invoice and the same fault. Ablations and a
+checkpoint stress test bring the total to 3,330 runs, for about four dollars of API spend.
+
+### 7 · RQ1 results (1:00, ends 5:30)
+**Typed recovery lifts success from 75% to 98%, and all of the gain is on bad data.**
+C succeeds in 98.2% of runs, against 75% for both A and B. On the same 600 paired runs, C won 139 and B
+won none. But look at where the gain comes from. On timeouts and malformed JSON, all three score 100%,
+because the model retries by itself. The entire difference is inconsistent data: 0% for A and B, 93% for
+C, because only C re-reads the source.
+
+### 8 · RQ2 results (0:35, ends 6:05)
+**The supervisor pulls back twice as fast, at half the cost.**
+With persistent faults, the supervisor pulls back after 3 tool calls; the agent left to decide takes 6.9,
+uses twice the tokens, and triples the worst-case latency.
+
+### 9 · Attribution (0:35, ends 6:40)
+**Guardrails stop duplicates; recovery fixes bad data. These are separate effects.**
+C changes recovery and guardrails at once, so we ran the 2×2. Turning guardrails on removes all 51
+duplicate writes, whatever the recovery. Typed recovery takes bad-data success from 0 to 84–93%, whatever
+the guardrails.
+
+### 10 · Real receipts (0:45, ends 7:25)
+**On real receipts the effects hold, but recovery wins less often.**
+Synthetic data is a fair criticism, so we repeated the comparison on 53 real scanned receipts from the
+CORD dataset, with real OCR text and human labels. Both effects hold. On bad data, C recovers on 42% of
+receipts against 4% for A and B, and the guardrails still block every duplicate. But 42% is much lower
+than 93%: on real receipts the model often spots the bad total itself and quietly stops, before the
+supervisor ever sees an error.
+
+### 11 · Live demo (2:20, ends 9:45)
+**A tool that never answers; watch the supervisor contain it.**
+**[Switch to the terminal. Type `make demo`.]**
+This runs one invoice where validation never answers, with the supervisor in charge.
+- **[Timeouts appear]** The tool misses its one-second deadline. The supervisor retries with backoff:
+  a quarter second, then half a second.
+- **[NO_PROGRESS + pullback #1]** Three identical failures in a row is no progress, so the supervisor
+  pulls back and cancels the attempt. The model didn't decide this; the supervisor did.
+- **[Re-run, pullback #2, terminated]** It gets one clean re-run. The fault persists, so after a second
+  pullback the run is terminated instead of looping.
+- **[Review prompt]** And it lands in the human review queue. I'll approve it. **[Type `a`, Enter.]**
+  That's the full path: detect, recover, give up safely, hand over to a person.
+
+*If the API fails: run `make demo-mock` ("same supervisor, scripted model"). If that fails too, play the
+backup clip and say "this is a recording from December 10".*
+
+### 12 · Limitations (0:30, ends 10:15)
+**What these results do not show.**
+This is a small dataset with one model. The faults are injected, and the transient ones hit only the
+first call. The reviewer in the experiments is an oracle. And when we forced a checkpoint conflict, the
+model refused to overwrite a fresh read: the safe outcome, but not a successful one.
+
+### 13 · Takeaways (0:20, ends 10:35)
+**Type the failure, trigger recovery from outside the model, and guard the writes.**
+Those are the three things I'd keep. The code and all results are on GitHub. Thank you; I'm happy to take
+questions.
+
+---
+
+## Rehearsal checklist
+- [ ] Two read-throughs with a timer. Mark any slide that overruns by 10 seconds or more and cut a sentence.
+- [ ] One full run with the live demo, timed. Target: under 11 minutes.
+- [ ] Practise the fallback switch once: `make demo-mock`, then the backup clip.
+- [ ] Record the backup (see below).
+
+## Recording the labelled backup
+1. Open the deck, then press **Cmd-Shift-5** and choose **Record Entire Screen**. Under *Options*, choose your microphone.
+2. Run the talk once from the cover slide. For the demo use `make demo-record`, which prints a
+   **BACKUP RECORDING** banner with the date before and after the run.
+3. Say once at the start: "This is a backup recording made on December 10, 2026."
+4. Stop with the stop button in the menu bar. Rename the file to `backup_demo_2026-12-10.mov`.
+5. On Dec 11, play it only if both `make demo` and `make demo-mock` fail, and say it's a recording.

@@ -2,7 +2,7 @@ PY := uv run python
 OUT ?= results/main
 WORKERS ?= 4
 
-.PHONY: setup data preflight preflight-live test smoke pilot dry-run core trigger ablations overhead all analyze demo demo-mock review clean receipts real
+.PHONY: setup data preflight preflight-live test smoke pilot dry-run core trigger ablations overhead all analyze demo demo-record demo-mock review clean receipts real
 
 setup:            ## Install deps into .venv and create .env from the template
 	uv sync
@@ -49,6 +49,8 @@ analyze:
 
 demo:             ## Live demo: persistent fault -> trigger -> pullback -> human review
 	$(PY) demo/demo.py --fault timeout --review
+demo-record:      ## Same as demo, but labelled on screen as a backup recording
+	$(PY) demo/demo.py --fault timeout --review --recording
 demo-mock:
 	$(PY) demo/demo.py --fault timeout --provider mock
 

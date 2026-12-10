@@ -59,7 +59,16 @@ def main() -> None:
     ap.add_argument("--provider", choices=["anthropic", "mock"], default=None)
     ap.add_argument("--out", default="results/demo")
     ap.add_argument("--review", action="store_true", help="open the review queue after the run")
+    ap.add_argument("--recording", action="store_true",
+                    help="label the output as a backup recording (the course requires recordings to be labelled)")
     a = ap.parse_args()
+
+    if a.recording:
+        import datetime
+
+        label = (f"BACKUP RECORDING · recorded {datetime.date.today():%B %d, %Y} · "
+                 "not a live run")
+        console.print(Panel(label, style="bold white on red", expand=True))
 
     cfg = load_config()
     if a.provider:
@@ -106,6 +115,8 @@ def main() -> None:
         review_cli.interactive(con, out / "traces")
     else:
         console.print(f"Review queue: uv run selfheal-review --db {out}/records.db")
+    if a.recording:
+        console.print(Panel(label, style="bold white on red", expand=True))
 
 
 if __name__ == "__main__":
