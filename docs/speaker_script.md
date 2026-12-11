@@ -32,8 +32,9 @@ There's one LLM agent, Claude Haiku, which calls tools on an MCP server. The fau
 those tool handlers, so the agent sees them exactly as it would see real failures. Every tool result goes
 through a supervisor that classifies it into a typed event: timeout, parse error, schema error,
 arithmetic error, consistency error, budget, or no progress. When several fire at once, a fixed precedence
-picks one. Writes go to SQLite through guardrails, and anything the system can't fix is escalated to a
-human review queue.
+picks one, and the supervisor decides the recovery right there; it's a fixed rule outside the model, not
+a separate monitoring service. Writes go to SQLite through guardrails, and runs that end terminated are
+escalated to a human review queue.
 
 ### 5 · Recovery map (0:45, ends 3:50)
 **Each event type gets its own bounded recovery.**
@@ -45,21 +46,22 @@ a hard cap, so the agent can never loop forever, and every decision is logged.
 ### 6 · Experiment design (0:40, ends 4:30)
 **3,330 runs against a real model.**
 We compare three configurations. A has no supervisor recovery, B does fixed retries on any error, and C
-is typed recovery with guardrails. The core experiment is 50 invoices, four fault scenarios and three
+is the full package: typed recovery, guardrails and supervisor pullback. The core experiment is 50 invoices, four fault scenarios and three
 seeds, with each run paired across A, B and C on the same invoice and the same fault. Ablations and a
 checkpoint stress test bring the total to 3,330 runs, for about four dollars of API spend.
 
 ### 7 · RQ1 results (1:00, ends 5:30)
-**Typed recovery lifts success from 75% to 98%, and all of the gain is on bad data.**
-C succeeds in 98.2% of runs, against 75% for both A and B. On the same 600 paired runs, C won 139 and B
-won none. But look at where the gain comes from. On timeouts and malformed JSON, all three score 100%,
-because the model retries by itself. The entire difference is inconsistent data: 0% for A and B, 93% for
-C, because only C re-reads the source.
+**C lifts safe success from 66.5% to 98.2%.**
+Our primary metric is safe success: the right record is saved and nothing unsafe is written. C reaches
+98.2%, against 66.5% for both A and B; on the same 600 paired runs C won 190 and B won none. The gain has
+two sources. On inconsistent data, A and B get 0% and C gets 93%, because only C re-reads the source. On
+timeouts, all three end with the right record, but A and B also save a duplicate in a third of runs, so
+those aren't safe. Malformed JSON the model fixes by itself.
 
 ### 8 · RQ2 results (0:35, ends 6:05)
 **The supervisor pulls back twice as fast, at half the cost.**
-With persistent faults, the supervisor pulls back after 3 tool calls; the agent left to decide takes 6.9,
-uses twice the tokens, and triples the worst-case latency.
+With persistent faults, among the runs that pulled back, the supervisor did so after 3 tool calls and the
+agent after 6.9. Left to the agent, runs use twice the tokens and triple the worst-case latency.
 
 ### 9 · Attribution (0:35, ends 6:40)
 **Guardrails stop duplicates; recovery fixes bad data. These are separate effects.**
@@ -98,7 +100,7 @@ first call. The reviewer in the experiments is an oracle. And when we forced a c
 model refused to overwrite a fresh read: the safe outcome, but not a successful one.
 
 ### 13 · Takeaways (0:20, ends 10:35)
-**Type the failure, trigger recovery from outside the model, and guard the writes.**
+**Type the failure, let a rule outside the model trigger the pullback, and guard the writes.**
 Those are the three things I'd keep. The code and all results are on GitHub. Thank you; I'm happy to take
 questions.
 

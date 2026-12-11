@@ -1,5 +1,6 @@
-"""Deterministic supervisor: sits between the agent and the tools, subscribes to the event bus, and maps
-each event code to a bounded recovery action. The agent never decides when to pull back (unless the
+"""Deterministic supervisor: sits between the agent and the tools, classifies each tool result into typed
+events (recorded on the EventBus for tracing; nothing else subscribes), and maps each event code to a
+bounded recovery action in the same call path. The agent never decides when to pull back (unless the
 trigger mode is `agent`, which is the comparison condition for RQ ii).
 
 Policy knobs (experiments/config.yaml -> policies):
@@ -10,7 +11,7 @@ Recovery map for typed_recovery (config C):
   SCHEMA           -> deterministic repair of the record, then one LLM re-prompt
   CONSIST          -> restore the trusted checkpoint (a record that already passed validation) and hand it back
   ARITH            -> no trusted record exists yet, so re-read the source; the LLM re-extracts once
-  BUDGET / NO_PROGRESS -> emergency pullback (external trigger)
+  BUDGET / NO_PROGRESS -> emergency pullback, triggered by this supervisor (trigger mode label "external")
 """
 
 from __future__ import annotations

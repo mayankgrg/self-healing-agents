@@ -40,23 +40,28 @@ def metrics_table(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
         k = k if isinstance(k, tuple) else (k,)
         row = dict(zip(keys, k))
         row["n"] = len(g)
-        row["success"] = fmt(*boot_ci(g["success"]))
+        row["safe_success"] = fmt(*boot_ci(g["safe_success"]))   # primary: correct record AND no unsafe write
+        row["success_incl_unsafe"] = fmt(*boot_ci(g["success"]))  # correct record present; may include duplicates
         row["any_unsafe_write"] = fmt(*boot_ci(g["unsafe_writes"] > 0))
         row["unsafe_writes_total"] = int(g["unsafe_writes"].sum())
         row["duplicates"] = int(g["unsafe_duplicate"].sum())
-        row["escalation_rate"] = fmt(*boot_ci(g["escalated"]))
+        # "escalation" split into three distinct outcomes (a hold is a policy rule, not a recovery failure)
+        row["hold_rate"] = fmt(*boot_ci(g["n_held"] > 0))
+        row["fault_escalation_rate"] = fmt(*boot_ci(g["human_review_requests"] > 0))
+        row["silent_stop_rate"] = fmt(*boot_ci(g["silent_stop"]))
         row["latency_p50_s"] = round(g["latency_s"].quantile(0.5), 2)
         row["latency_p95_s"] = round(g["latency_s"].quantile(0.95), 2)
-        row["tool_calls_mean"] = round(g["tool_calls"].mean(), 2)
+        row["tool_calls_mean"] = round(g["tool_calls"].mean(), 2)  # agent-visible calls (the budgeted ones)
+        row["supervisor_calls_mean"] = round(g["supervisor_calls"].mean(), 2)  # outside the budget; no LLM tokens
         row["tokens_mean"] = round((g["input_tokens"] + g["output_tokens"]).mean(), 0)
         out.append(row)
     return pd.DataFrame(out)
 
 
-def invoice_level(core: pd.DataFrame, a: str = "B", b: str = "C") -> str:
+def invoice_level(core: pd.DataFrame, a: str = "B", b: str = "C", metric: str = "safe_success") -> str:
     """Treat the invoice, not the task-seed row, as the unit: seeds are repeated conditions on the same 50
     invoices. Cluster bootstrap over invoices, plus an exact sign test on per-invoice mean differences."""
-    piv = core.pivot_table(index=["scenario", "task_index", "seed"], columns="config", values="success",
+    piv = core.pivot_table(index=["scenario", "task_index", "seed"], columns="config", values=metric,
                            aggfunc="first").dropna(subset=[a, b])
     lines = []
     for scen in ["ALL", *sorted(core["scenario"].unique())]:
@@ -97,8 +102,8 @@ def attribution(df: pd.DataFrame) -> str:
     return table
 
 
-def paired_c_vs_b(core: pd.DataFrame) -> str:
-    piv = core.pivot_table(index=["scenario", "task_index", "seed"], columns="config", values="success", aggfunc="first")
+def paired_c_vs_b(core: pd.DataFrame, metric: str = "safe_success") -> str:
+    piv = core.pivot_table(index=["scenario", "task_index", "seed"], columns="config", values=metric, aggfunc="first")
     lines = []
     for scen in ["ALL", *sorted(core["scenario"].unique())]:
         p = piv if scen == "ALL" else piv.xs(scen, level="scenario", drop_level=False)
@@ -111,7 +116,7 @@ def paired_c_vs_b(core: pd.DataFrame) -> str:
         c = int(((p["C"] == 0) & (p["B"] == 1)).sum())
         pval = binomtest(b, b + c, 0.5).pvalue if b + c else 1.0
         lines.append(f"| {scen} | {len(p)} | {fmt(m, lo, hi)} | {b} | {c} | {pval:.4g} |")
-    return ("| scenario | pairs | success diff C-B (95% CI) | C only | B only | McNemar exact p |\n"
+    return (f"| scenario | pairs | {metric} diff C-B (95% CI) | C only | B only | McNemar exact p |\n"
             "|---|---|---|---|---|---|\n" + "\n".join(lines))
 
 
@@ -136,6 +141,8 @@ def main() -> None:
     superseded = raw[raw.index.isin(raw.index.difference(df.index))]
     bad = df[df["status"].isin(["harness_error", "llm_error"])]
     df = df[~df["status"].isin(["harness_error", "llm_error"])].copy()
+    df["safe_success"] = df["success"] & (df["unsafe_writes"] == 0)
+    df["silent_stop"] = df["no_write"] & ~df["escalated"].astype(bool)
     out = res / "summary"
     out.mkdir(exist_ok=True)
     md = [f"# Results summary ({res})", "", f"Valid runs: {len(df)}  |  excluded (errors): {len(bad)}", "",
@@ -161,7 +168,11 @@ def main() -> None:
 
     core = df[df["experiment"] == "core"]
     if not core.empty:
-        md += ["## RQ(i): paired C vs B (by task, seed)", "", paired_c_vs_b(core), "",
+        md += ["## RQ(i): paired C vs B (by task, seed)", "",
+               "Estimand: the full C package (detectors, typed recovery, LLM repair, guardrails, supervisor "
+               "pullback) against B. Primary outcome: safe success (correct record and no unsafe write).", "",
+               paired_c_vs_b(core), "", "Secondary outcome, success including runs with unsafe writes:", "",
+               paired_c_vs_b(core, "success"), "",
                "### Same comparison with the invoice as the unit (sensitivity check)", "",
                "Seeds are repeated conditions on the same 50 invoices, so rows are not independent. "
                "This table resamples invoices and tests per-invoice mean differences.", "",
@@ -178,17 +189,24 @@ def main() -> None:
         cm = pd.crosstab(det["injected_label"], det["first_detected"])
         cm.to_csv(out / "detector_confusion.csv")
         fp = (det[det["injected_label"] == "NONE"]["first_detected"] != "NONE").mean()
-        md += ["## Detector confusion (injected vs first detected)", "", cm.to_markdown(), "",
-               f"False-positive rate on fault-free runs: {fp:.3f} (includes real LLM extraction errors)", ""]
+        md += ["## Event-labelling check (injected fault vs first event)", "",
+               "A consistency check of the instrumentation, not general detector accuracy: injected faults "
+               "produce the error forms the detectors map from, and a failure is only seen if the agent calls "
+               "a tool (silent stops are invisible to it).", "", cm.to_markdown(), "",
+               f"Events on fault-free runs: {fp:.3f}", ""]
 
     trig = df[df["experiment"] == "trigger_source"]
     if not trig.empty:
         g = trig.groupby("trigger_mode").agg(
             n=("run_id", "size"), success=("success", "mean"), pulled_back=("pullbacks", lambda x: (x > 0).mean()),
+            n_delay=("trigger_delay_calls", "count"),
             trigger_delay_mean=("trigger_delay_calls", "mean"), trigger_delay_median=("trigger_delay_calls", "median"),
             tool_calls=("tool_calls", "mean"), tokens=("input_tokens", "mean"))
         g.to_csv(out / "trigger_source.csv")
-        md += ["## RQ(ii): trigger source (persistent faults)", "", g.round(3).to_markdown(), ""]
+        md += ["## RQ(ii): who triggers the pullback (persistent faults)", "",
+               "`external` = supervisor-triggered (a deterministic rule outside the model; not a decoupled "
+               "event-bus subscriber). Trigger delay is computed only over runs that pulled back (`n_delay`).", "",
+               g.round(3).to_markdown(), ""]
 
     gr = guardrail_replay(df, [float(x) for x in a.thresholds.split(",")])
     gr.to_csv(out / "guardrail_replay.csv", index=False)

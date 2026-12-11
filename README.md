@@ -3,8 +3,8 @@
 CSCI-GA 3033-091, Fall 2026 final project (Mayank Garg, mg8948).
 
 A tool-using LLM agent processes invoices through an MCP server. Faults (timeouts, malformed JSON,
-inconsistent data) are injected inside the tool handlers. A **deterministic external supervisor** (not the
-agent) watches typed events on an event bus and decides when to retry, repair, restore a checkpoint, or
+inconsistent data) are injected inside the tool handlers. A **deterministic supervisor** outside the model
+classifies each tool result into a typed event and decides when to retry, repair, restore a checkpoint, or
 **pull back**. Write guardrails (validation tokens, idempotency keys, review holds) and a human-review CLI
 stop unsafe writes.
 
@@ -130,7 +130,7 @@ make review
 | `src/selfheal/mcp_server.py` | MCP server (Python MCP SDK v2, stdio) |
 | `src/selfheal/gateway.py` | MCP client / direct-call transports + watchdog deadline |
 | `src/selfheal/events.py` | Event codes, precedence, EventBus, detectors (incl. NO_PROGRESS) |
-| `src/selfheal/supervisor.py` | Recovery policy per code; budgets; external pullback trigger |
+| `src/selfheal/supervisor.py` | Recovery policy per code; budgets; supervisor-triggered pullback |
 | `src/selfheal/runner.py` | Agent loop, pullback / re-run / escalation, parallel workers |
 | `src/selfheal/llm.py` | Anthropic client, offline MockLLM, spend cap |
 | `src/selfheal/scoring.py` | Success, unsafe writes, trigger delay, detector labels (oracle reviewer) |
@@ -148,7 +148,17 @@ LLM turns, tool calls, events, decisions, the Git commit and config hash.
   config, and paired comparisons (same task + seed across configs). Report this in the methodology.
 - **Mock agent.** `--provider mock` is a scripted parser for testing the harness. Never report its numbers.
 - **Oracle reviewer.** In experiments a held record is approved iff it equals ground truth; this overstates
-  human accuracy, so escalation rate is the primary HITL metric.
+  human accuracy. Human-in-the-loop load is reported as three separate rates: holds (a policy rule,
+  mostly the value threshold), fault escalations (human-review requests after termination), and silent
+  stops (no record and no escalation).
+- **Primary outcome** is safe success: the correct record is in the ledger and nothing unsafe was written.
+  Plain success (correct record present, possibly alongside a duplicate) is secondary.
+- **Seeds** vary the fault plan, not the model's sampling. Each run is one draw from the model; intervals
+  do not separate sampling noise from invoice and fault-plan variation.
+- **Idempotency** is checked within a run, keyed on (run_id, idempotency_key), with no database constraint.
+  It shows the injected retry-after-timeout duplicate is blocked, not production idempotency.
+- **Re-runs** of a crashed run_id delete that run's earlier records (harness hygiene so each run is scored
+  once); this is not a model of real resumption.
 - **Synthetic faults** may not match real API failures (limitation).
 - **Timeouts** are simulated with a 1.5 s delay against a 1.0 s watchdog; timeouts on `write_record`
   happen *after* commit, which is how duplicates arise without idempotency keys.

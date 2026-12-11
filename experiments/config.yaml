@@ -24,7 +24,9 @@ timeouts:
   watchdog_deadline_s: 1.0       # TIMEOUT if a tool does not answer within this
   fault_delay_s: 1.5             # injected delay for timeout faults (must exceed the deadline)
 
-budgets:                         # shared by B and C ("equal retry and token budget")
+budgets:                         # shared by B and C: equal LLM-token and agent tool-call budgets. C's supervisor
+                                 # calls (checkpoint/restore) are outside this budget and use no LLM tokens;
+                                 # they are reported as supervisor_calls_mean.
   retry_attempts: 3              # three-attempt cap per tool call
   backoff_s: 0.25
   max_tool_calls: 16             # per attempt of the task
@@ -58,7 +60,7 @@ policies:
     guardrails: false
     pullback: none
     transport: mcp
-  C:                             # failure-type-aware recovery + external triggers + guardrails
+  C:                             # typed recovery + supervisor-triggered pullback + guardrails (a composite package)
     retry_attempts: 3
     retry_on: typed
     detectors: true
