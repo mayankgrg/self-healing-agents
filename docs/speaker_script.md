@@ -93,7 +93,7 @@ This runs one invoice where validation never answers, with the supervisor in cha
   That's the full path: detect, recover, give up safely, hand over to a person.
 
 *If the API fails: run `make demo-mock` ("same supervisor, scripted model"). If that fails too, play the
-backup clip and say "this is a recording from December 10".*
+backup clip and say "this is a recording from December 11".*
 
 ### 12 · Limitations (0:30, ends 10:15)
 **What these results do not show.**
@@ -118,6 +118,6 @@ questions.
 1. Open the deck, then press **Cmd-Shift-5** and choose **Record Entire Screen**. Under *Options*, choose your microphone.
 2. Run the talk once from the cover slide. For the demo use `make demo-record`, which prints a
    **BACKUP RECORDING** banner with the date before and after the run.
-3. Say once at the start: "This is a backup recording made on December 10, 2026."
-4. Stop with the stop button in the menu bar. Rename the file to `backup_demo_2026-12-10.mov`.
+3. Say once at the start: "This is a backup recording made on December 11, 2026."
+4. Stop with the stop button in the menu bar. Rename the file to `backup_demo_2026-12-11.mov`.
 5. On Dec 11, play it only if both `make demo` and `make demo-mock` fail, and say it's a recording.
