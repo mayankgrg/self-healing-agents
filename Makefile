@@ -39,6 +39,8 @@ trigger:
 ablations:
 	$(PY) experiments/run_matrix.py --experiment ablation_no_llm_repair --out $(OUT) --workers $(WORKERS) --resume
 	$(PY) experiments/run_matrix.py --experiment ablation_b_detectors --out $(OUT) --workers $(WORKERS) --resume
+	$(PY) experiments/run_matrix.py --experiment ablation_guardrails --out $(OUT) --workers $(WORKERS) --resume
+	$(PY) experiments/run_matrix.py --experiment checkpoint_drift --out $(OUT) --workers $(WORKERS) --resume
 overhead:
 	$(PY) experiments/run_matrix.py --experiment mcp_overhead --out $(OUT) --workers $(WORKERS) --resume
 all:

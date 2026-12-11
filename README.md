@@ -36,8 +36,12 @@ stop unsafe writes.
 | Disk / hardware | < 500 MB, any laptop; no GPU |
 
 **API cost.** Default model `claude-haiku-5-5` ($0.10 / $0.50 per M input/output tokens).
-The full 2,580-run matrix is estimated at ~10M tokens ≈ **$1.50–$3**. A hard cap
-(`SELFHEAL_MAX_USD`, default $15) stops a run once reached; actual spend is in `<results>/spend.json`.
+The reported results are **3,966 valid runs**: 3,330 synthetic-invoice runs in `results/main`
+(**$4.43**, 29.5M input + 3.0M output tokens) and 636 real-receipt runs in `results/receipts` (**$0.83**).
+Total about **$5.26**, plus about $0.22 of pilots. The $4.43 includes 1,029 attempts that stopped at a
+spend cap and were re-run; they are disclosed in `summary.md` and excluded from every metric.
+A hard cap (`SELFHEAL_MAX_USD`, default $15) stops a run once reached; actual spend is in
+`<results>/spend.json`.
 
 ## 2. Setup (one time)
 
@@ -88,7 +92,7 @@ make ablations
 ```bash
 make overhead
 ```
-Or everything at once (`WORKERS=4` by default; ~1 hour at 4 workers):
+Or all 3,330 synthetic-invoice runs at once (`WORKERS=4` by default; ~1 hour at 4 workers):
 ```bash
 make all
 ```
@@ -106,6 +110,10 @@ Outputs in `results/main/summary/`: `summary.md` (all tables), `metrics_by_*.csv
 | `ablation_no_llm_repair` | C without LLM re-prompt | 300 | contribution of LLM repair |
 | `ablation_b_detectors` | B's fixed retries gated by C's detectors | 150 | detectors vs typed recovery |
 | `mcp_overhead` | C over direct Python calls, fault-free | 150 | cost of MCP |
+| `ablation_guardrails` | B with guardrails, C without, on timeout and inconsistent (added after review) | 600 | recovery vs guardrails (2×2 with core B/C) |
+| `checkpoint_drift` | A, B, C; source changes after validation (added after review) | 150 | checkpoint restore |
+| **Total in `results/main`** | | **3,330** | |
+| `real_receipts` (`make real`, `results/receipts`) | A, B, C × 4 scenarios × 53 CORD receipts × 1 seed | 636 | real documents |
 
 All settings (budgets, thresholds, policies, run counts) live in [experiments/config.yaml](experiments/config.yaml).
 

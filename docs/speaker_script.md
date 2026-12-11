@@ -48,7 +48,7 @@ a hard cap, so the agent can never loop forever, and every decision is logged.
 We compare three configurations. A has no supervisor recovery, B does fixed retries on any error, and C
 is the full package: typed recovery, guardrails and supervisor pullback. The core experiment is 50 invoices, four fault scenarios and three
 seeds, with each run paired across A, B and C on the same invoice and the same fault. Ablations and a
-checkpoint stress test bring the total to 3,330 runs, for about four dollars of API spend.
+checkpoint stress test bring the total to 3,330 runs, for about four and a half dollars of API spend.
 
 ### 7 · RQ1 results (1:00, ends 5:30)
 **C lifts safe success from 66.5% to 98.2%.**
