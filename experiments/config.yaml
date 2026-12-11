@@ -31,7 +31,7 @@ budgets:                         # shared by B and C: equal LLM-token and agent 
   backoff_s: 0.25
   max_tool_calls: 16             # per attempt of the task
   max_tokens: 24000              # input+output tokens per attempt of the task
-  max_wall_s: 120
+  max_wall_s: 120   # run-wide (measured from run start, not reset on pullback)
   max_pullbacks: 1               # pull back and re-run once, then terminate + escalate
   max_llm_reprompts: 1           # "at most one capped repair attempt"
   no_progress_window: 3          # same failing call signature 3x in a row -> NO_PROGRESS

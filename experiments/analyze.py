@@ -18,20 +18,33 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.stats import binomtest  # noqa: E402
 
-RNG = np.random.default_rng(0)
 B = 2000
+SEED = 0  # each CI uses a fresh generator with this seed, so no CI depends on which metrics ran before it
 
 
 def boot_ci(x: np.ndarray) -> tuple[float, float, float]:
     x = np.asarray(x, dtype=float)
     if len(x) == 0:
         return (np.nan, np.nan, np.nan)
-    means = RNG.choice(x, size=(B, len(x)), replace=True).mean(axis=1)
+    means = np.random.default_rng(SEED).choice(x, size=(B, len(x)), replace=True).mean(axis=1)
     return float(x.mean()), float(np.percentile(means, 2.5)), float(np.percentile(means, 97.5))
 
 
 def fmt(m, lo, hi) -> str:
     return f"{m:.3f} [{lo:.3f}, {hi:.3f}]"
+
+
+def derive(df: pd.DataFrame) -> pd.DataFrame:
+    """Outcome columns computed from the scored runs (see docs/defense_ta_round2.md for definitions)."""
+    df = df.copy()
+    # Primary: the correct record is in the ledger (held records count only if the ORACLE reviewer approves
+    # them, i.e. a perfect, instantaneous human) and no unsafe write was made.
+    df["safe_success"] = df["success"].astype(bool) & (df["unsafe_writes"] == 0)
+    # Without any human: safe, and the correct record was committed directly (nothing held for review).
+    df["auto_safe_success"] = df["safe_success"] & (df["n_committed"] > 0) & (df["n_held"] == 0)
+    df["silent_stop"] = df["no_write"].astype(bool) & ~df["escalated"].astype(bool)
+    df["total_tokens"] = df["input_tokens"] + df["output_tokens"]
+    return df
 
 
 def metrics_table(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
@@ -40,7 +53,8 @@ def metrics_table(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
         k = k if isinstance(k, tuple) else (k,)
         row = dict(zip(keys, k))
         row["n"] = len(g)
-        row["safe_success"] = fmt(*boot_ci(g["safe_success"]))   # primary: correct record AND no unsafe write
+        row["safe_success"] = fmt(*boot_ci(g["safe_success"]))   # primary (oracle-scored holds)
+        row["auto_safe_success"] = fmt(*boot_ci(g["auto_safe_success"]))  # no human involved
         row["success_incl_unsafe"] = fmt(*boot_ci(g["success"]))  # correct record present; may include duplicates
         row["any_unsafe_write"] = fmt(*boot_ci(g["unsafe_writes"] > 0))
         row["unsafe_writes_total"] = int(g["unsafe_writes"].sum())
@@ -77,6 +91,15 @@ def invoice_level(core: pd.DataFrame, a: str = "B", b: str = "C", metric: str = 
             f"| sign test p |\n|---|---|---|---|---|---|\n" + "\n".join(lines))
 
 
+def oracle_dependence(df: pd.DataFrame) -> pd.DataFrame:
+    g = df.groupby(["experiment", "config"]).agg(runs=("run_id", "size"), safe_success=("safe_success", "sum"),
+                                 auto_safe_success=("auto_safe_success", "sum"),
+                                 held_runs=("n_held", lambda x: int((x > 0).sum())),
+                                 held_rejected_runs=("n_held_rejected", lambda x: int((x > 0).sum())))
+    g["oracle_approved_safe"] = g["safe_success"] - g["auto_safe_success"]
+    return g.astype(int).reset_index()
+
+
 def attribution(df: pd.DataFrame) -> str:
     """Separate recovery from guardrails using the 2x2 B/C x guardrails off/on on the paired timeout and
     inconsistent runs."""
@@ -91,7 +114,8 @@ def attribution(df: pd.DataFrame) -> str:
     for (cfg, scen), g in rows.groupby(["config", "scenario"]):
         rec, gr = label[cfg]
         out.append({"recovery": rec, "guardrails": gr, "config": cfg, "scenario": scen, "n": len(g),
-                    "success": fmt(*boot_ci(g["success"])), "any_unsafe_write": fmt(*boot_ci(g["unsafe_writes"] > 0)),
+                    "safe_success": fmt(*boot_ci(g["safe_success"])), "success_incl_unsafe": fmt(*boot_ci(g["success"])),
+                    "any_unsafe_write": fmt(*boot_ci(g["unsafe_writes"] > 0)),
                     "duplicates": int(g["unsafe_duplicate"].sum()),
                     "code_version": ",".join(sorted(g["git"].astype(str).unique()))})
     table = pd.DataFrame(out).sort_values(["scenario", "recovery", "guardrails"]).to_markdown(index=False)
@@ -141,8 +165,7 @@ def main() -> None:
     superseded = raw[raw.index.isin(raw.index.difference(df.index))]
     bad = df[df["status"].isin(["harness_error", "llm_error"])]
     df = df[~df["status"].isin(["harness_error", "llm_error"])].copy()
-    df["safe_success"] = df["success"] & (df["unsafe_writes"] == 0)
-    df["silent_stop"] = df["no_write"] & ~df["escalated"].astype(bool)
+    df = derive(df)
     out = res / "summary"
     out.mkdir(exist_ok=True)
     md = [f"# Results summary ({res})", "", f"Valid runs: {len(df)}  |  excluded (errors): {len(bad)}", "",
@@ -166,6 +189,12 @@ def main() -> None:
     md += ["## Metrics by config", "", tbl2.to_markdown(index=False), "",
            "## Metrics by config x scenario", "", tbl.to_markdown(index=False), ""]
 
+    md += ["## How much of safe success depends on the oracle reviewer", "",
+           "Held records count as successes only because an oracle approves them when they match ground "
+           "truth (a perfect, instant human). `auto_safe_success` needs no human at all. Safe success is an "
+           "oracle-scored experimental outcome, not an autonomous completion rate.", "",
+           oracle_dependence(df).to_markdown(index=False), ""]
+
     core = df[df["experiment"] == "core"]
     if not core.empty:
         md += ["## RQ(i): paired C vs B (by task, seed)", "",
@@ -179,8 +208,8 @@ def main() -> None:
                invoice_level(core), "",
                "## Attribution: recovery vs guardrails (core B/C + ablation_guardrails)", "",
                attribution(df), ""]
-        rec = core[core["scenario"] != "fault_free"].groupby(["config", "scenario"])["success"].mean().unstack()
-        md += ["## Recovery success by fault type", "", rec.round(3).to_markdown(), ""]
+        rec = core[core["scenario"] != "fault_free"].groupby(["config", "scenario"])["safe_success"].mean().unstack()
+        md += ["## Safe success by fault type", "", rec.round(3).to_markdown(), ""]
         _fig_success(core, out / "success_by_scenario.png")
 
     det = df[df["config"].isin(["C", "C_no_llm_repair", "B_detectors", "C_direct", "C_no_guardrails"])
@@ -201,17 +230,20 @@ def main() -> None:
             n=("run_id", "size"), success=("success", "mean"), pulled_back=("pullbacks", lambda x: (x > 0).mean()),
             n_delay=("trigger_delay_calls", "count"),
             trigger_delay_mean=("trigger_delay_calls", "mean"), trigger_delay_median=("trigger_delay_calls", "median"),
-            tool_calls=("tool_calls", "mean"), tokens=("input_tokens", "mean"))
+            agent_tool_calls=("tool_calls", "mean"), server_calls=("server_calls", "mean"),
+            input_tokens=("input_tokens", "mean"), total_tokens=("total_tokens", "mean"))
         g.to_csv(out / "trigger_source.csv")
         md += ["## RQ(ii): who triggers the pullback (persistent faults)", "",
                "`external` = supervisor-triggered (a deterministic rule outside the model; not a decoupled "
-               "event-bus subscriber). Trigger delay is computed only over runs that pulled back (`n_delay`).", "",
+               "event-bus subscriber). Trigger delay is computed only over runs that pulled back (`n_delay`). "
+               "`server_calls` counts every call the MCP server received (agent and supervisor); "
+               "`total_tokens` is input plus output.", "",
                g.round(3).to_markdown(), ""]
 
     gr = guardrail_replay(df, [float(x) for x in a.thresholds.split(",")])
     gr.to_csv(out / "guardrail_replay.csv", index=False)
     blocks = df.explode("guardrail_blocks").groupby(["config"])["guardrail_blocks"].value_counts().unstack(fill_value=0)
-    md += ["## RQ(iii): guardrails", "", "Blocks recorded by write_record (C only enforces guardrails):", "",
+    md += ["## RQ(iii): guardrails", "", "Blocks recorded by write_record (only configs with guardrails on enforce them: C, B_guardrails):", "",
            blocks.to_markdown() if not blocks.empty else "_none_", "",
            "Unsafe writes in A/B that guardrails would have prevented = duplicates + unvalidated (invalid) writes; "
            "see `unsafe_duplicate` / `unsafe_invalid` columns in runs.jsonl.", "",
@@ -239,15 +271,15 @@ def _fig_success(core: pd.DataFrame, path: Path) -> None:
     for i, c in enumerate(cfgs):
         ms, errs = [], [[], []]
         for s in scen:
-            m, lo, hi = boot_ci(core[(core["config"] == c) & (core["scenario"] == s)]["success"])
+            m, lo, hi = boot_ci(core[(core["config"] == c) & (core["scenario"] == s)]["safe_success"])
             ms.append(m)
             errs[0].append(m - lo)
             errs[1].append(hi - m)
         ax.bar(np.arange(len(scen)) + i * w, ms, w, yerr=errs, capsize=3, label=c)
     ax.set_xticks(np.arange(len(scen)) + w * (len(cfgs) - 1) / 2, scen)
-    ax.set_ylabel("Task success rate")
+    ax.set_ylabel("Safe success rate")
     ax.set_ylim(0, 1.05)
-    ax.set_title("Task success by scenario (95% bootstrap CI)")
+    ax.set_title("Safe success by scenario (oracle-scored holds; 95% bootstrap CI)")
     ax.legend(title="config")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

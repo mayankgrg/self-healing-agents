@@ -14,7 +14,7 @@ stop unsafe writes.
            └───────────────┬───────────────────────────────▲──────────────┘
                 tool calls │                               │ tool results (+ recovery guidance)
            ┌───────────────▼───────────────────────────────┴──────────────┐
-           │ Supervisor (deterministic)  ◄── EventBus ◄── Detectors        │
+           │ Supervisor (deterministic): detectors → typed event → decision│
            │ TIMEOUT→backoff  PARSE/SCHEMA→repair, 1 LLM re-prompt         │
            │ ARITH/CONSIST→restore checkpoint + re-extract                 │
            │ BUDGET/NO_PROGRESS→emergency_pullback → re-run once → escalate│
@@ -152,14 +152,27 @@ LLM turns, tool calls, events, decisions, the Git commit and config hash.
   mostly the value threshold), fault escalations (human-review requests after termination), and silent
   stops (no record and no escalation).
 - **Primary outcome** is safe success: the correct record is in the ledger and nothing unsafe was written.
-  Plain success (correct record present, possibly alongside a duplicate) is secondary.
+  Plain success (correct record present, possibly alongside a duplicate) is secondary. Safe success is
+  **oracle-scored**: a held record counts only because the oracle approves it. `auto_safe_success` (no
+  human involved) is reported next to it: core C 472/600 auto vs 589/600 oracle-scored; receipts C
+  123/212 vs 148/212 (10 more held records were rejected by the oracle). It is not an autonomous
+  completion rate.
+- **Attribution (2×2)** mixes code versions (core B/C and the guardrail ablation ran on different commits)
+  and does not control sampling noise; treat it as observational evidence for which part of C does
+  what, not a clean component-level causal estimate.
+- **Budgets.** Tool-call and token budgets are per attempt (reset after a pullback); the wall-clock budget
+  is measured from run start and is not reset. Tokens are checked before each LLM call, so the last
+  completion can overshoot. Supervisor calls are outside the agent budget; RQ2 reports server calls and
+  input+output tokens.
+- **Real receipts** are a filtered subset (53 of 100 CORD receipts that fit the schema) with an added
+  header; faults on them are still injected.
 - **Seeds** vary the fault plan, not the model's sampling. Each run is one draw from the model; intervals
   do not separate sampling noise from invoice and fault-plan variation.
 - **Idempotency** is checked within a run, keyed on (run_id, idempotency_key), with no database constraint.
   It shows the injected retry-after-timeout duplicate is blocked, not production idempotency.
 - **Re-runs** of a crashed run_id delete that run's earlier records (harness hygiene so each run is scored
   once); this is not a model of real resumption.
-- **Synthetic faults** may not match real API failures (limitation).
+- **Injected faults** may not match real API failures (limitation), on synthetic and real documents alike.
 - **Timeouts** are simulated with a 1.5 s delay against a 1.0 s watchdog; timeouts on `write_record`
   happen *after* commit, which is how duplicates arise without idempotency keys.
 - **Writes after a pullback are held** for review (conservative reading of "follows a terminated run").

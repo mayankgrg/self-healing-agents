@@ -56,15 +56,17 @@ Our primary metric is safe success: the right record is saved and nothing unsafe
 98.2%, against 66.5% for both A and B; on the same 600 paired runs C won 190 and B won none. The gain has
 two sources. On inconsistent data, A and B get 0% and C gets 93%, because only C re-reads the source. On
 timeouts, all three end with the right record, but A and B also save a duplicate in a third of runs, so
-those aren't safe. Malformed JSON the model fixes by itself.
+those aren't safe. Malformed JSON the model fixes by itself. One caveat: held records count only because
+our oracle reviewer approves them. With no human at all, C commits a safe record in 472 of 600 runs.
 
 ### 8 · RQ2 results (0:35, ends 6:05)
 **The supervisor pulls back twice as fast, at half the cost.**
 With persistent faults, among the runs that pulled back, the supervisor did so after 3 tool calls and the
-agent after 6.9. Left to the agent, runs use twice the tokens and triple the worst-case latency.
+agent after 6.9. Counting every server call and all tokens, the agent-triggered runs use 12.6 calls and
+14.5k tokens, against 7.8 calls and 7.0k for the supervisor, and triple the worst-case latency.
 
 ### 9 · Attribution (0:35, ends 6:40)
-**Guardrails stop duplicates; recovery fixes bad data. These are separate effects.**
+**In our 2×2 ablation, guardrails account for the duplicates and recovery for the bad-data gain.** (Mixed code versions, so observational, not a clean causal split.)
 C changes recovery and guardrails at once, so we ran the 2×2. Turning guardrails on removes all 51
 duplicate writes, whatever the recovery. Typed recovery takes bad-data success from 0 to 84–93%, whatever
 the guardrails.

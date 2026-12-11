@@ -12,7 +12,7 @@ Target: about 10:30 of talk and demo, then about 4:30 for questions. Speaker not
 | 6 | Experiment design | 0:40 | 4:30 | 3,330 real-model runs, paired across A/B/C. |
 | 7 | RQ1 results | 1:00 | 5:30 | The gain is all on bad data; transient faults the model handles itself. |
 | 8 | RQ2 results | 0:35 | 6:05 | The supervisor pulls back in 3 calls against 6.9, at half the tokens. |
-| 9 | Attribution | 0:35 | 6:40 | Guardrails remove duplicates; typed recovery fixes bad data. These are separate effects. |
+| 9 | Attribution | 0:35 | 6:40 | In the 2×2 ablation (mixed versions, observational), guardrails account for duplicates and recovery for the bad-data gain. |
 | 10 | Real receipts | 0:45 | 7:25 | On 53 real receipts both effects hold, but recovery wins less: 42% against 93% on synthetic. |
 | 11 | **Live demo** (`make demo`) | 2:20 | 9:45 | TIMEOUT → backoff → pullback → re-run → escalate → approve in the CLI. |
 | 12 | Limitations | 0:30 | 10:15 | 50 invoices, one model, one-shot faults, oracle reviewer, checkpoint conflicts. |

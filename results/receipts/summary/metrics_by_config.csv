@@ -1,4 +1,4 @@
-experiment,config,trigger_mode,n,safe_success,success_incl_unsafe,any_unsafe_write,unsafe_writes_total,duplicates,hold_rate,fault_escalation_rate,silent_stop_rate,latency_p50_s,latency_p95_s,tool_calls_mean,supervisor_calls_mean,tokens_mean
-real_receipts,A,none,212,"0.547 [0.481, 0.613]","0.627 [0.561, 0.689]","0.198 [0.146, 0.259]",44,18,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.255 [0.198, 0.311]",6.73,9.26,3.17,0.0,9564.0
-real_receipts,B,none,212,"0.547 [0.481, 0.613]","0.632 [0.561, 0.698]","0.198 [0.146, 0.255]",44,19,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.255 [0.198, 0.316]",6.34,7.93,3.57,0.0,8227.0
-real_receipts,C,external,212,"0.698 [0.632, 0.759]","0.698 [0.637, 0.759]","0.113 [0.071, 0.156]",24,0,"0.165 [0.113, 0.217]","0.000 [0.000, 0.000]","0.142 [0.094, 0.189]",6.41,10.27,3.49,1.14,9539.0
+experiment,config,trigger_mode,n,safe_success,auto_safe_success,success_incl_unsafe,any_unsafe_write,unsafe_writes_total,duplicates,hold_rate,fault_escalation_rate,silent_stop_rate,latency_p50_s,latency_p95_s,tool_calls_mean,supervisor_calls_mean,tokens_mean
+real_receipts,A,none,212,"0.547 [0.476, 0.613]","0.547 [0.476, 0.613]","0.627 [0.557, 0.693]","0.198 [0.146, 0.255]",44,18,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.255 [0.198, 0.316]",6.73,9.26,3.17,0.0,9564.0
+real_receipts,B,none,212,"0.547 [0.476, 0.613]","0.547 [0.476, 0.613]","0.632 [0.566, 0.698]","0.198 [0.146, 0.255]",44,19,"0.000 [0.000, 0.000]","0.000 [0.000, 0.000]","0.255 [0.198, 0.316]",6.34,7.93,3.57,0.0,8227.0
+real_receipts,C,external,212,"0.698 [0.632, 0.759]","0.580 [0.514, 0.646]","0.698 [0.632, 0.759]","0.113 [0.071, 0.160]",24,0,"0.165 [0.118, 0.217]","0.000 [0.000, 0.000]","0.142 [0.094, 0.189]",6.41,10.27,3.49,1.14,9539.0

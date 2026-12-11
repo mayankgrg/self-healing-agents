@@ -94,12 +94,15 @@ class Supervisor:
 
     def _escalate_trigger(self, code: str) -> None:
         """Soft trigger (retry cap / NO_PROGRESS). External mode pulls back now; in `none` and `agent` modes the
-        error goes back to the agent, and only the hard per-attempt budget (check_budget) terminates the run."""
+        error goes back to the agent, and only the budget (check_budget) terminates the run."""
         if self.trigger_mode == "external":
             self._decide("emergency_pullback", code=code)
             raise PullbackRequested("external", code)
 
     def check_budget(self) -> None:
+        """Called before each LLM call. Tool-call and token counters are per attempt (reset after a pullback);
+        wall-clock is measured from run start (t0 is never reset), so it is a run-wide limit. Tokens are
+        checked before a completion, so the last completion can overshoot the token budget."""
         b, c = self.ctx.budgets, self.ctx
         over = (c.attempt_tool_calls >= b["max_tool_calls"] or c.attempt_tokens >= b["max_tokens"]
                 or time.time() - c.t0 >= b["max_wall_s"])
