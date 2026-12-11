@@ -81,8 +81,10 @@ supervisor ever sees an error.
 
 ### 11 · Live demo (2:20, ends 9:45)
 **A tool that never answers; watch the supervisor contain it.**
-**[Switch to the terminal. Type `make demo`.]**
-This runs one invoice where validation never answers, with the supervisor in charge.
+**[Switch to the terminal.]**
+Picture an accounts-payable team using an agent to enter invoices. The task is to save this one invoice
+correctly. Here a tool never answers, and the expected result is that the supervisor contains the
+failure and hands it to a person, instead of looping or saving a wrong record. **[Type `make demo`.]**
 - **[Timeouts appear]** The tool misses its one-second deadline. The supervisor retries with backoff:
   a quarter second, then half a second.
 - **[NO_PROGRESS + pullback #1]** Three identical failures in a row is no progress, so the supervisor
@@ -114,10 +116,14 @@ questions.
 - [ ] Practise the fallback switch once: `make demo-mock`, then the backup clip.
 - [ ] Record the backup (see below).
 
-## Recording the labelled backup
-1. Open the deck, then press **Cmd-Shift-5** and choose **Record Entire Screen**. Under *Options*, choose your microphone.
-2. Run the talk once from the cover slide. For the demo use `make demo-record`, which prints a
-   **BACKUP RECORDING** banner with the date before and after the run.
-3. Say once at the start: "This is a backup recording made on December 11, 2026."
-4. Stop with the stop button in the menu bar. Rename the file to `backup_demo_2026-12-11.mov`.
-5. On Dec 11, play it only if both `make demo` and `make demo-mock` fail, and say it's a recording.
+## Recording the labelled backup (demo only, about 2 minutes)
+The course allows "a recording of the actual working system as a backup if technical issues interrupt
+the live demo", clearly identified as recorded. It covers the demo only; the slides are presented live.
+1. Open the deck at the **Backup recording** slide and a terminal in the repo. Press **Cmd-Shift-5**,
+   choose **Record Entire Screen**, pick your microphone under *Options*, and click **Record**.
+2. On the label slide, say: "This is a backup recording of the demo, made on December 11, 2026."
+3. Switch to the terminal and give section 11 as written, but type `make demo-record` instead of
+   `make demo`. It prints a **BACKUP RECORDING** banner with the date before and after the run.
+4. Approve the held record (`a`, Enter), then stop with the stop button in the menu bar.
+   Rename the file to `backup_demo_2026-12-11.mov`.
+5. In the talk, play it only if both `make demo` and `make demo-mock` fail, and say it's a recording.
