@@ -8,7 +8,7 @@ leaves 5–6 minutes for questions. The per-slide times are upper limits. **[Bra
 
 ### 1 · Cover (0:20, ends 0:20)
 **When an agent's tools fail, a supervisor that knows *what kind* of failure happened recovers far more often than blind retries.**
-Hi, I'm [name]. My project is self-healing AI agents: fault-tolerant tool use with adaptive error recovery.
+Hi, I'm Mayank Garg. My project is self-healing AI agents: fault-tolerant tool use with adaptive error recovery.
 
 ### 2 · The problem (1:00, ends 1:20)
 **A plain retry fixes only some failures.**
