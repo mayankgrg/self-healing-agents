@@ -38,10 +38,16 @@ stop unsafe writes.
 **API cost.** Default model `claude-haiku-5-5` ($0.10 / $0.50 per M input/output tokens).
 The reported results are **3,966 valid runs**: 3,330 synthetic-invoice runs in `results/main`
 (**$4.43**, 29.5M input + 3.0M output tokens) and 636 real-receipt runs in `results/receipts` (**$0.83**).
-Total about **$5.26**, plus about $0.22 of pilots. The $4.43 includes 1,029 attempts that stopped at a
-spend cap and were re-run; they are disclosed in `summary.md` and excluded from every metric.
-A hard cap (`SELFHEAL_MAX_USD`, default $15) stops a run once reached; actual spend is in
-`<results>/spend.json`.
+Total about **$5.26**, plus about $0.22 of pilots. Separately, 1,029 attempts failed as `llm_error`
+because the **provider** rejected requests (HTTP 400, "reached your specified API usage limits"); this is
+the account's usage limit at Anthropic, not this project's `SELFHEAL_MAX_USD` cap, which never fired.
+1,026 were rejected on their first LLM call (no usage). Three `core.C.external.timeout.t29` attempts were
+already mid-run: s0 and s1 had made 2 LLM calls (a TIMEOUT, one backoff retry, one supervisor call) and
+s2 one call, before the next call was rejected. Together they used 7,702 input + 540 output tokens
+(about $0.001), which is inside the $4.43. Their history comes from their `runs.jsonl` rows; their
+per-call trace files were overwritten by the re-runs (the tracer now keeps `*.attemptN.jsonl` instead). All 1,029 were re-run to completion, are disclosed in
+`summary.md`, and are excluded from every metric. The project's own cap (`SELFHEAL_MAX_USD`, default
+$15) stops a run once reached; actual spend is in `<results>/spend.json`.
 
 ## 2. Setup (one time)
 

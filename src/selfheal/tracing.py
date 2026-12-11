@@ -15,6 +15,11 @@ class Tracer:
         self._f = None
         if self.path:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+            if self.path.exists():  # a re-run of this run_id: keep the earlier attempt's trace
+                n = 1
+                while (old := self.path.with_name(f"{self.path.stem}.attempt{n}.jsonl")).exists():
+                    n += 1
+                self.path.rename(old)
             self._f = open(self.path, "w")
         self.log("run_start", **meta)
 

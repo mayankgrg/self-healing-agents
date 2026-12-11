@@ -102,3 +102,12 @@ def test_high_value_held(cfg, tmp_path):
     svc.admin_begin_run("r3", [], True, 5000)
     tok = json.loads(svc.validate_invoice(gt))["validation_token"]
     assert json.loads(svc.write_record(gt, tok, "k"))["status"] == "held"
+
+
+def test_tracer_keeps_earlier_attempt_on_rerun(tmp_path):
+    from selfheal.tracing import Tracer
+    p = tmp_path / "run.jsonl"
+    t = Tracer(p, {"attempt": 1}); t.close()
+    t = Tracer(p, {"attempt": 2}); t.close()
+    assert '"attempt": 1' in (tmp_path / "run.attempt1.jsonl").read_text()
+    assert '"attempt": 2' in p.read_text()
