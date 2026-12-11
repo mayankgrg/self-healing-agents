@@ -153,7 +153,15 @@ make review
 | `tests/` | Unit + integration (incl. real MCP transport) tests |
 
 Every run writes a JSONL trace (`results/<dir>/traces/<run_id>.jsonl`) with the fault plan, prompts,
-LLM turns, tool calls, events, decisions, the Git commit and config hash.
+LLM turns, tool calls, events, decisions, the Git commit and config hash. The loose trace folders are
+git-ignored, but the traces behind every reported run are committed as archives so the case studies and
+failure narratives can be checked without re-running paid experiments:
+`results/main/traces.tar.gz` (3,330 traces, 6.2 MB) and `results/receipts/traces.tar.gz` (636, 1.5 MB).
+They were checked for the API key, `SELFHEAL_SECRET` and local paths before committing. Unpack with:
+```bash
+tar -xzf results/main/traces.tar.gz -C results/main
+```
+The 1,029 superseded quota-failed attempts have no surviving traces (see the cost note above).
 
 ## 6. Reproducibility notes and known limitations
 

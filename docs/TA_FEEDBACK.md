@@ -33,6 +33,17 @@ runs; nothing was re-scored with different data.
 | 7 | Causal language stronger than the evidence | Script and talk plan qualify the 2×2 as mixed-version, observational; README lists filtered/header-augmented receipts and injected faults | speaker_script.md, talk_plan.md, README §6 |
 | 8 | TA feedback file blank; no report, deck or recording tracked | This file. Report, deck export and backup recording are added before submission (Dec 15) | `docs/` |
 
+## Round 4: framing, human dependence, provenance
+
+| # | Feedback | Change made | Where |
+|---|---|---|---|
+| 1 | Quota failures described as local spend-cap stops | Corrected: provider usage-limit rejections; the three mid-run attempts traced from their result rows; the tracer now keeps earlier attempts | README cost note; `tracing.py` |
+| 2 | Talk plan said the RQ1 gain was all on bad data | Two sources stated: bad data (recovery) and timeouts (guardrails) | talk_plan.md, RQ1 slide note |
+| 3 | RQ1 framed as "typed recovery" though the core experiment measures the C package | RQ1 now asks about the C package; component claims are attributed to the observational 2×2 | RQ slide, RQ1 slide, speaker script, talk plan |
+| 4 | Human dependence (589 vs 472 of 600) must be prominent, not a caveat | RQ1 slide headline and a second big number: 98.2% with oracle review, 78.7% with no human; same on the takeaways slide | RQ1 and takeaways slides, speaker script |
+| 5 | Traces excluded from the repository | Traces for all 3,966 reported runs committed as two archives (7.7 MB), checked for secrets | `results/*/traces.tar.gz`, README |
+| 6 | External-validity limits must not be weakened live | Limitations slide headline: "One constrained workflow, not general reliability"; filtered receipts, one seed and no sampling replication listed; script says the same | Limitations slide, speaker script |
+
 ## Not yet done (planned)
 
 - Same-version 2×2 rerun (B/C × guardrails on/off on one commit), so the attribution is not mixed-version.

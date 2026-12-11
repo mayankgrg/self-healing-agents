@@ -7,7 +7,7 @@ leaves 5–6 minutes for questions. The per-slide times are upper limits. **[Bra
 ---
 
 ### 1 · Cover (0:20, ends 0:20)
-**When an agent's tools fail, a supervisor that knows *what kind* of failure happened recovers far more often than blind retries.**
+**When an agent's tools fail, a deterministic supervisor that types the failure, guards the writes and can pull back does better than blind retries, in one invoice workflow.**
 Hi, I'm Mayank Garg. My project is self-healing AI agents: fault-tolerant tool use with adaptive error recovery.
 
 ### 2 · The problem (1:00, ends 1:20)
@@ -21,7 +21,9 @@ all three the same way. That's the gap.
 
 ### 3 · Research questions (0:45, ends 2:05)
 **Three questions, each with a hypothesis we could get wrong.**
-RQ1: does typed recovery beat fixed retries? We expected yes, but only on bad data. RQ2: should a
+RQ1: does the full supervisor package, which we call C, beat fixed retries? C bundles typed recovery,
+guardrails and the pullback policy, so the core experiment measures the package, not typed recovery
+alone. We expected a gain mainly on bad data. RQ2: should a
 deterministic supervisor or the agent itself trigger the pullback? We expected the supervisor to be
 faster and cheaper. RQ3: do guardrails stop unsafe writes without blocking good ones? The scope is one
 invoice workflow, one model, and faults we inject.
@@ -51,13 +53,16 @@ seeds, with each run paired across A, B and C on the same invoice and the same f
 checkpoint stress test bring the total to 3,330 runs, for about four and a half dollars of API spend.
 
 ### 7 · RQ1 results (1:00, ends 5:30)
-**C lifts safe success from 66.5% to 98.2%.**
-Our primary metric is safe success: the right record is saved and nothing unsafe is written. C reaches
-98.2%, against 66.5% for both A and B; on the same 600 paired runs C won 190 and B won none. The gain has
+**C lifts safe success from 66.5% to 98.2%, but one run in five needs a human reviewer.**
+Our primary metric is safe success: the right record is saved and nothing unsafe is written. Two
+numbers matter here. With a reviewer approving held records, C reaches 98.2%. With no human at all, C
+commits a safe record directly in 472 of 600 runs, 78.7%. The 19.5-point gap is review work: 117 runs
+held for a person, all over the $5,000 threshold. A and B hold nothing and reach 66.5%. On the same 600
+paired runs C won 190 and B won none. This is the effect of the whole C package against B. The gain has
 two sources. On inconsistent data, A and B get 0% and C gets 93%, because only C re-reads the source. On
 timeouts, all three end with the right record, but A and B also save a duplicate in a third of runs, so
-those aren't safe. Malformed JSON the model fixes by itself. One caveat: held records count only because
-our oracle reviewer approves them. With no human at all, C commits a safe record in 472 of 600 runs.
+those aren't safe. Malformed JSON the model fixes by itself. In the experiments the reviewer is an oracle, so
+98.2% assumes a perfect, instant human.
 
 ### 8 · RQ2 results (0:35, ends 6:05)
 **The supervisor pulls back twice as fast, at half the cost.**
@@ -67,7 +72,9 @@ agent after 6.9. Counting every server call and all tokens, the agent-triggered 
 
 ### 9 · Attribution (0:35, ends 6:40)
 **In our 2×2 ablation, guardrails account for the duplicates and recovery for the bad-data gain.** (Mixed code versions, so observational, not a clean causal split.)
-C changes recovery and guardrails at once, so we ran the 2×2. Turning guardrails on removes all 51
+The core comparison tells us the package works; it can't say which part does what, because C changes
+recovery and guardrails at once. So we ran the 2×2, on different code versions, so treat it as
+observational. Turning guardrails on removes all 51
 duplicate writes, whatever the recovery. Typed recovery takes bad-data success from 0 to 84–93%, whatever
 the guardrails.
 
@@ -99,9 +106,11 @@ backup clip and say "this is a recording from December 11".*
 
 ### 12 · Limitations (0:30, ends 10:15)
 **What these results do not show.**
-This is a small dataset with one model. The faults are injected, and the transient ones hit only the
-first call. The reviewer in the experiments is an oracle. And when we forced a checkpoint conflict, the
-model refused to overwrite a fresh read: the safe outcome, but not a successful one.
+This is evidence for one constrained workflow, not general production reliability. One model; injected
+faults, with the transient ones hitting only the first call; 50 synthetic invoices and a filtered 53 of
+100 real receipts with an added header, run once each; and no direct test of the model's sampling noise.
+The reviewer is an oracle. And when we forced a checkpoint conflict, the model refused to overwrite a
+fresh read: the safe outcome, but not a successful one.
 
 ### 13 · Takeaways (0:20, ends 10:35)
 **Type the failure, let a rule outside the model trigger the pullback, and guard the writes.**
