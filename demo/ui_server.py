@@ -10,6 +10,7 @@ guardrails as the experiments; results go to results/ui/ (git-ignored).
 from __future__ import annotations
 
 import asyncio
+import functools
 import itertools
 import json
 import os
@@ -26,12 +27,15 @@ from pathlib import Path
 from selfheal.config import ROOT, load_config
 from selfheal.gateway import make_gateway
 from selfheal.invoices import ensure_invoices, parse_document, render_document
-from selfheal.llm import AnthropicLLM, MockLLM, SpendGuard
+from selfheal.llm import AnthropicLLM, MockLLM, SpendCapExceeded, SpendGuard
 from selfheal.matrix import RunSpec
 from selfheal.runner import run_task
 from selfheal import review_cli
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("SELFHEAL_UI_PORT", "8765"))
+# Other web pages in the same browser can reach localhost: accept only our own Host and Origin.
+ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+MAX_BODY = 28 * 1024 * 1024  # a 20 MB upload is about 27 MB as base64
 OUT_ROOT = ROOT / "results" / "ui"
 PAGE = Path(__file__).with_name("ui.html")
 SCORED_KEYS = ["status", "success", "unsafe_writes", "unsafe_duplicate", "escalated", "no_write", "pullbacks",
@@ -115,6 +119,17 @@ RUN_LOCK = threading.Lock()
 _ids = itertools.count(1)
 
 
+@functools.lru_cache(maxsize=1)
+def _guard_for(max_usd: float, prices: str, model: str) -> SpendGuard:
+    return SpendGuard(OUT_ROOT / "spend.json", max_usd, json.loads(prices), model)
+
+
+def _guard(cfg: dict) -> SpendGuard:
+    """One spend cap shared by agent runs and file transcription."""
+    llm = cfg["llm"]
+    return _guard_for(llm["max_usd"], json.dumps(llm["price_per_mtok"]), llm["model"])
+
+
 def _jsonable(x):
     return json.loads(json.dumps(x, default=str))
 
@@ -175,9 +190,7 @@ def _start_run(cfg: dict, req: dict, samples: dict) -> str:
             if provider == "mock":
                 factory = MockLLM
             else:
-                shared = AnthropicLLM(llm["model"], llm["max_tokens"], llm.get("effort"),
-                                      SpendGuard(OUT_ROOT / "spend.json", llm["max_usd"], llm["price_per_mtok"],
-                                                 llm["model"]))
+                shared = AnthropicLLM(llm["model"], llm["max_tokens"], llm.get("effort"), _guard(c))
                 factory = lambda: shared  # noqa: E731
             spec = UISpec(f"ui{rid}", config, fault, 0, 0, trigger, bool(req.get("persistent")), "mcp",
                           inv["invoice_id"])
@@ -229,8 +242,13 @@ def _review(rid: str, review_id: int, decision: str) -> dict:
         raise ValueError("bad decision")
     con = sqlite3.connect(s["out"] / "records.db")
     con.row_factory = sqlite3.Row
-    review_cli.decide(con, review_id, decision)
-    con.close()
+    try:
+        row = con.execute("SELECT status FROM reviews WHERE id=?", (review_id,)).fetchone()
+        if not row or row["status"] != "pending":
+            raise ValueError("no pending review with that id")
+        review_cli.decide(con, review_id, decision)
+    finally:
+        con.close()
     recs, revs = _db_rows(s["out"] / "records.db")
     return {"records": recs, "reviews": revs}
 
@@ -265,6 +283,11 @@ def _extract_text(cfg: dict, req: dict) -> dict:
 
     llm = cfg["llm"]
     client = anthropic.Anthropic()
+    guard = _guard(cfg)
+    try:
+        guard.check()
+    except SpendCapExceeded as e:
+        raise ValueError(str(e)) from e
     try:
         resp = client.messages.create(
             model=llm["model"], max_tokens=llm["max_tokens"], output_config={"effort": "low"},
@@ -275,6 +298,7 @@ def _extract_text(cfg: dict, req: dict) -> dict:
         raise ValueError("network error while reading the file; check the connection") from e
     except anthropic.APIStatusError as e:
         raise ValueError(f"API error {e.status_code} while reading the file") from e
+    guard.add(resp.usage.input_tokens, resp.usage.output_tokens)
     if resp.stop_reason == "refusal":
         raise ValueError("the model declined to transcribe this file")
     text = "".join(b.text for b in resp.content if b.type == "text").strip()
@@ -304,7 +328,14 @@ def make_handler(cfg: dict, samples: list[dict]):
         def log_message(self, *a):  # keep the terminal quiet
             pass
 
+        def _local_request(self) -> bool:
+            """Reject DNS-rebinding (wrong Host) and requests sent by another site (wrong Origin)."""
+            host, origin = self.headers.get("Host", ""), self.headers.get("Origin")
+            return host in ALLOWED_HOSTS and (origin is None or origin in {f"http://{h}" for h in ALLOWED_HOSTS})
+
         def do_GET(self):
+            if not self._local_request():
+                return self._send(403, {"error": "forbidden"})
             path, _, qs = self.path.partition("?")
             try:
                 if path in ("/", "/index.html"):
@@ -320,8 +351,13 @@ def make_handler(cfg: dict, samples: list[dict]):
                 self._send(404, {"error": "unknown run"})
 
         def do_POST(self):
+            # requiring JSON forces a CORS preflight for cross-site pages, which this server never approves
+            if not self._local_request() or self.headers.get("Content-Type", "") != "application/json":
+                return self._send(403, {"error": "forbidden"})
             try:
                 n = int(self.headers.get("Content-Length", 0))
+                if not 0 <= n <= MAX_BODY:
+                    return self._send(413, {"error": "request is too large"})
                 req = json.loads(self.rfile.read(n) or b"{}")
                 if self.path == "/api/run":
                     return self._send(200, {"id": _start_run(cfg, req, by_key)})

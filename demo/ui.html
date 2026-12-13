@@ -226,7 +226,7 @@ async function loadFile(f) {
       const r = new FileReader();
       r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f);
     });
-    const r = await fetch("/api/extract", {method: "POST",
+    const r = await fetch("/api/extract", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({filename: f.name, media_type: f.type, data_b64: b64})});
     const j = await r.json();
     if (!r.ok) { $("uploadhint").textContent = ""; $("err").textContent = j.error; return; }
@@ -245,7 +245,7 @@ async function start() {
     text: $("text").value, sample_key: $("sample").value, config: $("config").value, fault: $("fault").value,
     persistent: $("persistent").checked, trigger: $("trigger").value, provider: $("provider").value,
   };
-  const r = await fetch("/api/run", {method: "POST", body: JSON.stringify(body)});
+  const r = await fetch("/api/run", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   const j = await r.json();
   if (!r.ok) { $("err").textContent = j.error; return; }
   run = j.id; since = 0; docText = body.text;
@@ -364,7 +364,7 @@ function showDb(s) {
 }
 
 async function decide(id, decision) {
-  const r = await fetch("/api/review", {method: "POST", body: JSON.stringify({run, review_id: id, decision})});
+  const r = await fetch("/api/review", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({run, review_id: id, decision})});
   const j = await r.json();
   if (!r.ok) { $("err").textContent = j.error; return; }
   const s = await fetch(`/api/run/${run}?since=${since}`).then((x) => x.json());
