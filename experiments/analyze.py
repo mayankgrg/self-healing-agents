@@ -35,7 +35,7 @@ def fmt(m, lo, hi) -> str:
 
 
 def derive(df: pd.DataFrame) -> pd.DataFrame:
-    """Outcome columns computed from the scored runs (see docs/defense_ta_round2.md for definitions)."""
+    """Outcome columns computed from the scored runs (definitions: README section 6)."""
     df = df.copy()
     # Primary: the correct record is in the ledger (held records count only if the ORACLE reviewer approves
     # them, i.e. a perfect, instantaneous human) and no unsafe write was made.

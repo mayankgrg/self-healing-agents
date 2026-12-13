@@ -38,7 +38,7 @@ stop unsafe writes.
 **API cost.** Default model `claude-haiku-5-5` ($0.10 / $0.50 per M input/output tokens).
 The reported results are **3,966 valid runs**: 3,330 synthetic-invoice runs in `results/main`
 (**$4.43**, 29.5M input + 3.0M output tokens) and 636 real-receipt runs in `results/receipts` (**$0.83**).
-Total about **$5.26**, plus about $0.22 of pilots. Separately, 1,029 attempts failed as `llm_error`
+Total about **$5.26**, plus about $0.22 of pilots and **$0.70** for the Dec 12 extra experiments (500 runs in `results/rerun`, reported separately in [docs/extra_experiments.md](docs/extra_experiments.md)). Separately, 1,029 attempts failed as `llm_error`
 because the **provider** rejected requests (HTTP 400, "reached your specified API usage limits"); this is
 the account's usage limit at Anthropic, not this project's `SELFHEAL_MAX_USD` cap, which never fired.
 1,026 were rejected on their first LLM call (no usage). Three `core.C.external.timeout.t29` attempts were
@@ -156,7 +156,8 @@ Every run writes a JSONL trace (`results/<dir>/traces/<run_id>.jsonl`) with the 
 LLM turns, tool calls, events, decisions, the Git commit and config hash. The loose trace folders are
 git-ignored, but the traces behind every reported run are committed as archives so the case studies and
 failure narratives can be checked without re-running paid experiments:
-`results/main/traces.tar.gz` (3,330 traces, 6.2 MB) and `results/receipts/traces.tar.gz` (636, 1.5 MB).
+`results/main/traces.tar.gz` (3,330 traces, 6.2 MB), `results/receipts/traces.tar.gz` (636, 1.5 MB) and
+`results/rerun/traces.tar.gz` (500).
 They were checked for the API key, `SELFHEAL_SECRET` and local paths before committing. Unpack with:
 ```bash
 tar -xzf results/main/traces.tar.gz -C results/main
@@ -179,9 +180,11 @@ The 1,029 superseded quota-failed attempts have no surviving traces (see the cos
   human involved) is reported next to it: core C 472/600 auto vs 589/600 oracle-scored; receipts C
   123/212 vs 148/212 (10 more held records were rejected by the oracle). It is not an autonomous
   completion rate.
-- **Attribution (2×2)** mixes code versions (core B/C and the guardrail ablation ran on different commits)
-  and does not control sampling noise; treat it as observational evidence for which part of C does
-  what, not a clean component-level causal estimate.
+- **Attribution (2×2)** in the core runs mixes code versions (core B/C and the guardrail ablation ran on
+  different commits). A same-version rerun (400 runs, one seed, [docs/extra_experiments.md](docs/extra_experiments.md))
+  shows the same pattern: guardrails remove all duplicates (17 → 0 on timeouts) and typed recovery lifts
+  bad-data success from 0 to 43–44 of 50. It is still one seed and 50 invoices per cell, so it supports
+  which part of C does what, not precise effect sizes.
 - **Budgets.** Tool-call and token budgets are per attempt (reset after a pullback); the wall-clock budget
   is measured from run start and is not reset. Tokens are checked before each LLM call, so the last
   completion can overshoot. Supervisor calls are outside the agent budget; RQ2 reports server calls and
@@ -189,7 +192,10 @@ The 1,029 superseded quota-failed attempts have no surviving traces (see the cos
 - **Real receipts** are a filtered subset (53 of 100 CORD receipts that fit the schema) with an added
   header; faults on them are still injected.
 - **Seeds** vary the fault plan, not the model's sampling. Each run is one draw from the model; intervals
-  do not separate sampling noise from invoice and fault-plan variation.
+  do not separate sampling noise from invoice and fault-plan variation. A replication of C with the same
+  fault plan (100 runs, [docs/extra_experiments.md](docs/extra_experiments.md)) measured it directly: the
+  rate was identical (43/50 and 43/50 on bad data, 50/50 on timeouts), but 12 of 50 bad-data invoices
+  changed outcome between draws, so per-invoice results on bad data are about 76% reproducible.
 - **Idempotency** is checked within a run, keyed on (run_id, idempotency_key), with no database constraint.
   It shows the injected retry-after-timeout duplicate is blocked, not production idempotency.
 - **Re-runs** of a crashed run_id delete that run's earlier records (harness hygiene so each run is scored

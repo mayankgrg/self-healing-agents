@@ -129,6 +129,20 @@ experiments:
     tasks: 50
     seeds: [0]
 
+  # Added Dec 12 to close two stated limitations (README section 6). Run into results/rerun from one commit.
+  same_version_2x2:              # 4 x 50 x 2 x 1 = 400: B, C, B_guardrails, C_no_guardrails on one code version
+    in_all: false
+    configs: [B, C, B_guardrails, C_no_guardrails]
+    scenarios: [timeout, inconsistent]
+    tasks: 50
+    seeds: [0]
+  sampling_replication:          # 50 x 2 x 1 = 100: C again with the SAME fault plan as same_version_2x2 (model noise only)
+    in_all: false
+    configs: [C]
+    scenarios: [timeout, inconsistent]
+    tasks: 50
+    seeds: [0]
+
 estimate:                        # for --dry-run cost estimates
   input_tokens_per_run: 3500
   output_tokens_per_run: 500

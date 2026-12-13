@@ -157,6 +157,11 @@ class ToolService:
         if kind == "timeout":
             time.sleep(self.timeout_delay_s)
         receipt = "_rows" in inv  # a real CORD receipt (see receipts.py)
+        if "_raw_text" in inv:  # free-form text pasted into the demo UI: served verbatim, no structured faults
+            if kind in ("inconsistent", "drift"):
+                return err("UNSUPPORTED", f"{kind} is not defined for pasted free-form text")
+            text = ok(invoice_id=invoice_id, document=inv["_raw_text"])
+            return text[: len(text) // 2] if kind == "malformed_json" else text
         if kind == "inconsistent":
             inv = (perturb_receipt if receipt else perturb_invoice)(inv, fault.get("perturb_seed", 0))
         if kind == "drift":

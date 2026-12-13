@@ -32,7 +32,9 @@ class RunSpec:
 
 
 def build_runs(cfg: dict, experiment: str) -> list[RunSpec]:
-    names = list(cfg["experiments"]) if experiment == "all" else [experiment]
+    # follow-ups marked `in_all: false` run only by name, into their own results folder
+    names = ([n for n, e in cfg["experiments"].items() if e.get("in_all", True)]
+             if experiment == "all" else [experiment])
     specs: list[RunSpec] = []
     for name in names:
         e = cfg["experiments"][name]

@@ -8,6 +8,7 @@ __pycache__/
 *.db-shm
 results/smoke/
 results/demo/
+results/ui/
 results/*/traces/
 .DS_Store
 results/pilot/

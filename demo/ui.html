@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Healing Agent · Live demo</title>
+<style>
+  :root {
+    --bg: #F6F5F0; --panel: #FFFFFF; --ink: #14181F; --muted: #5B6472; --line: #E2DFD6;
+    --blue: #2457C5; --blue-bg: #E8EEFB; --amber: #A15C00; --amber-bg: #FFF3DC;
+    --purple: #6B3FB8; --purple-bg: #F0E9FB; --red: #B3261E; --red-bg: #FBE9E7;
+    --green: #1E7B45; --green-bg: #E5F4EB; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Arial, sans-serif; }
+  header { padding: 18px 28px 6px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; gap: 20px; padding: 14px 28px 40px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .panel + .panel { margin-top: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+  select, textarea, input[type=file] { width: 100%; font: inherit; }
+  select { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  textarea.drag { outline: 3px dashed var(--blue); outline-offset: -3px; }
+  textarea { height: 250px; padding: 10px; border: 1px solid var(--line); border-radius: 8px;
+             font: 12.5px/1.45 var(--mono); resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13.5px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+  button.primary { background: var(--blue); color: #fff; width: 100%; margin-top: 16px; font-size: 16px; }
+  button.primary:disabled { opacity: .5; cursor: progress; }
+  button.ok { background: var(--green); color: #fff; }
+  button.no { background: var(--red); color: #fff; }
+  .err { color: var(--red); margin-top: 10px; font-weight: 600; }
+  .config-help { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  #timeline { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow: auto; }
+  #timeline li { display: grid; grid-template-columns: 46px 1fr; gap: 10px; padding: 7px 4px;
+                 border-bottom: 1px solid #F0EEE8; font-size: 14px; }
+  #timeline .t { color: var(--muted); font: 12px var(--mono); padding-top: 2px; }
+  .tag { display: inline-block; font: 600 11.5px var(--mono); padding: 1px 7px; border-radius: 5px; margin-right: 6px; }
+  .tag.llm { background: #EEF0F3; color: #39404C; }
+  .tag.agent { background: #EEF0F3; color: #39404C; }
+  .tag.sup { background: var(--blue-bg); color: var(--blue); }
+  .tag.okk { background: var(--green-bg); color: var(--green); }
+  .tag.bad { background: var(--red-bg); color: var(--red); }
+  li.event { background: var(--amber-bg); }
+  li.event b { color: var(--amber); }
+  li.decision b { color: var(--blue); }
+  li.pullback { background: var(--purple-bg); }
+  li.pullback b { color: var(--purple); }
+  li.terminate, li.error { background: var(--red-bg); }
+  li.terminate b, li.error b { color: var(--red); }
+  .plain { color: var(--muted); font-size: 13px; }
+  .empty { color: var(--muted); padding: 20px 4px; }
+  .verdict { font-size: 22px; font-weight: 700; margin: 2px 0 6px; }
+  .verdict.good { color: var(--green); } .verdict.warn { color: var(--amber); } .verdict.bad { color: var(--red); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .stat .v { font-size: 20px; font-weight: 700; } .stat .k { font-size: 12px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid #F0EEE8; vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  pre { margin: 0; font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+  .cmp > div { background: #FAF9F5; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .cmp h3 { margin: 0 0 6px; font-size: 13px; }
+  .review { border: 2px solid var(--amber); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+  .review.done { border-color: var(--line); }
+  .badge { font: 600 12px var(--mono); padding: 2px 8px; border-radius: 6px; }
+  .badge.committed, .badge.approved_by_review, .badge.approved { background: var(--green-bg); color: var(--green); }
+  .badge.held, .badge.pending { background: var(--amber-bg); color: var(--amber); }
+  .badge.rejected_by_review, .badge.rejected { background: var(--red-bg); color: var(--red); }
+  .spinner { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--blue);
+             animation: pulse 1s infinite ease-in-out; margin-right: 8px; }
+  @keyframes pulse { 50% { opacity: .2; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Self-Healing Agent · live demo</h1>
+  <p>Paste or upload an invoice, break a tool on purpose, and watch the supervisor recover or hand it to you.</p>
+</header>
+<main>
+  <section>
+    <div class="panel">
+      <h2>1 · The invoice</h2>
+      <label for="sample">Load a sample</label>
+      <select id="sample"><option value="">— choose a sample, or paste your own below —</option></select>
+      <label for="file">…or upload a file (PDF, photo/scan, or text), or drop it on the box below</label>
+      <input type="file" id="file" accept=".pdf,.txt,.text,.md,.csv,.json,image/png,image/jpeg,image/webp,image/gif">
+      <p class="hint" id="uploadhint"></p>
+      <label for="text">Invoice text (what the agent will read)</label>
+      <textarea id="text" spellcheck="false" placeholder="INVOICE&#10;Invoice No: INV-9001&#10;Vendor: ...&#10;Date: 2026-12-11&#10;Currency: USD&#10;Items:&#10;  1. Widget | qty 2 | unit 10.00 | amount 20.00&#10;Subtotal: 20.00&#10;Tax: 2.00&#10;Total: 22.00"></textarea>
+      <p class="hint" id="kindhint">Any invoice text works with the real model. Samples and the format above are also scored against a known answer.</p>
+    </div>
+    <div class="panel">
+      <h2>2 · The setup</h2>
+      <div class="row">
+        <div>
+          <label for="config">Config</label>
+          <select id="config">
+            <option value="C">C · full supervisor</option>
+            <option value="B">B · fixed retries</option>
+            <option value="A">A · no supervisor recovery</option>
+          </select>
+        </div>
+        <div>
+          <label for="fault">Fault to inject</label>
+          <select id="fault">
+            <option value="timeout">Timeout (tool too slow)</option>
+            <option value="malformed_json">Broken JSON reply</option>
+            <option value="inconsistent">Wrong numbers</option>
+            <option value="fault_free">No fault</option>
+          </select>
+        </div>
+      </div>
+      <p class="config-help" id="confighelp"></p>
+      <label class="check"><input type="checkbox" id="persistent" checked> Fault never clears (persistent) — untick for a one-time glitch</label>
+      <div class="row">
+        <div>
+          <label for="trigger">Who can pull back</label>
+          <select id="trigger">
+            <option value="external">Supervisor</option>
+            <option value="agent">The AI itself</option>
+            <option value="none">Nobody</option>
+          </select>
+        </div>
+        <div>
+          <label for="provider">Agent</label>
+          <select id="provider">
+            <option value="anthropic">Claude (real)</option>
+            <option value="mock">Offline mock</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" id="run">Run the agent</button>
+      <div class="err" id="err"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <h2 id="tlhead">3 · What happens, step by step</h2>
+      <ul id="timeline"><li class="empty">Run the agent to see each tool call, typed event and supervisor decision here.</li></ul>
+    </div>
+    <div class="panel" id="resultpanel" hidden>
+      <h2>4 · Result</h2>
+      <div id="result"></div>
+    </div>
+    <div class="panel" id="dbpanel" hidden>
+      <h2>5 · Database and review queue</h2>
+      <div id="db"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let SAMPLES = {}, HOLD = 5000, run = null, since = 0, timer = null, docText = "";
+
+const PLAIN = {
+  TIMEOUT: "the tool did not answer within 1 second",
+  PARSE: "the tool's reply was broken JSON",
+  SCHEMA: "the record is missing fields or has the wrong format",
+  ARITH: "the numbers do not add up",
+  CONSIST: "the record conflicts with the trusted copy",
+  BUDGET: "the attempt ran out of tool calls, tokens or time",
+  NO_PROGRESS: "the same call failed 3 times in a row",
+};
+const DECISION = {
+  backoff_retry: "wait a little longer, then try again",
+  retry: "try the call again",
+  retry_call: "try the call again",
+  restore_and_reextract: "re-read the original invoice and extract again",
+  no_llm_repair_available: "no AI repair left",
+  emergency_pullback: "emergency stop and restart",
+  llm_reprompt: "ask the AI once to fix it",
+  deterministic_repair: "fix the format automatically",
+  restore_checkpoint: "bring back the trusted copy",
+  escalate_to_human: "hand it to a person",
+};
+const CONFIG_HELP = {
+  C: "C: labels each failure, uses its own fix, guards every save, and can pull back.",
+  B: "B: retries any failure up to 3 times, whatever kind it is.",
+  A: "A: tries each call once; the AI may still retry on its own.",
+};
+
+async function init() {
+  const r = await fetch("/api/samples").then((x) => x.json());
+  HOLD = r.hold_threshold;
+  const groups = {};
+  for (const s of r.samples) { SAMPLES[s.key] = s; (groups[s.group] ||= []).push(s); }
+  for (const [g, list] of Object.entries(groups)) {
+    const og = document.createElement("optgroup"); og.label = g;
+    for (const s of list) og.append(new Option(s.label, s.key));
+    $("sample").append(og);
+  }
+  $("sample").onchange = () => { const s = SAMPLES[$("sample").value]; if (s) $("text").value = s.text; };
+  $("file").onchange = () => { const f = $("file").files[0]; if (f) loadFile(f); };
+  const ta = $("text");
+  ta.addEventListener("dragover", (e) => { e.preventDefault(); ta.classList.add("drag"); });
+  ta.addEventListener("dragleave", () => ta.classList.remove("drag"));
+  ta.addEventListener("drop", (e) => {
+    e.preventDefault(); ta.classList.remove("drag");
+    const f = e.dataTransfer.files[0]; if (f) loadFile(f);
+  });
+  $("config").onchange = () => { $("confighelp").textContent = CONFIG_HELP[$("config").value]; };
+  $("config").onchange();
+  $("run").onclick = start;
+}
+
+async function loadFile(f) {
+  $("err").textContent = ""; $("sample").value = "";
+  const isText = f.type.startsWith("text/") || /\.(txt|text|md|csv|json)$/i.test(f.name);
+  if (isText) { $("text").value = await f.text(); $("uploadhint").textContent = `Loaded ${f.name}.`; return; }
+  $("uploadhint").innerHTML = `<span class="spinner"></span>Reading ${esc(f.name)} with Claude…`;
+  $("run").disabled = true;
+  try {
+    const b64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f);
+    });
+    const r = await fetch("/api/extract", {method: "POST",
+      body: JSON.stringify({filename: f.name, media_type: f.type, data_b64: b64})});
+    const j = await r.json();
+    if (!r.ok) { $("uploadhint").textContent = ""; $("err").textContent = j.error; return; }
+    $("text").value = j.text;
+    $("uploadhint").textContent = j.via === "model"
+      ? `Text read from ${f.name} by ${j.model} ($${j.cost_usd.toFixed(4)}). Check it, edit if needed, then run.`
+      : `Loaded ${f.name}.`;
+  } catch (e) {
+    $("uploadhint").textContent = ""; $("err").textContent = "Could not read the file: " + e;
+  } finally { $("run").disabled = false; $("file").value = ""; }
+}
+
+async function start() {
+  $("err").textContent = "";
+  const body = {
+    text: $("text").value, sample_key: $("sample").value, config: $("config").value, fault: $("fault").value,
+    persistent: $("persistent").checked, trigger: $("trigger").value, provider: $("provider").value,
+  };
+  const r = await fetch("/api/run", {method: "POST", body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) { $("err").textContent = j.error; return; }
+  run = j.id; since = 0; docText = body.text;
+  $("run").disabled = true;
+  $("timeline").innerHTML = "";
+  $("resultpanel").hidden = true; $("dbpanel").hidden = true;
+  $("tlhead").innerHTML = `<span class="spinner"></span>3 · Running — config ${esc(body.config)}, fault: ${esc($("fault").selectedOptions[0].text)}`;
+  timer = setInterval(poll, 400);
+}
+
+async function poll() {
+  const s = await fetch(`/api/run/${run}?since=${since}`).then((x) => x.json());
+  for (const e of s.events) addEvent(e);
+  since = s.n;
+  if (s.done) {
+    clearInterval(timer); $("run").disabled = false;
+    $("tlhead").textContent = "3 · What happened, step by step";
+    if (s.error) { $("err").textContent = s.error; return; }
+    docText = s.document || docText;
+    showResult(s); showDb(s);
+  }
+}
+
+function addEvent(e) {
+  let html = "", cls = e.kind;
+  if (e.kind === "llm") {
+    const calls = (e.content || []).filter((b) => b.type === "tool_use").map((b) => b.name);
+    const txt = (e.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ").trim();
+    html = `<span class="tag llm">Claude</span>${calls.length ? "asks to use <b>" + esc(calls.join(", ")) + "</b>" : "gives its final answer"}
+            <span class="plain">(${e.input_tokens} in / ${e.output_tokens} out tokens)</span>
+            ${!calls.length && txt ? `<div class="plain">“${esc(txt.slice(0, 280))}${txt.length > 280 ? "…" : ""}”</div>` : ""}`;
+  } else if (e.kind === "tool_call" || e.kind === "supervisor_tool_call") {
+    const who = e.kind === "tool_call" ? '<span class="tag agent">tool · agent</span>' : '<span class="tag sup">tool · supervisor</span>';
+    const st = e.ok ? '<span class="tag okk">ok</span>' : `<span class="tag bad">${esc(e.code)}</span>`;
+    html = `${who}<b>${esc(e.name)}</b> ${st}<span class="plain">${Number(e.latency_s).toFixed(2)} s</span>`;
+  } else if (e.kind === "event") {
+    html = `<b>EVENT ${esc(e.code)}</b> — ${esc(PLAIN[e.code] || e.detail || "")} <span class="plain">(from ${esc(e.source)})</span>`;
+  } else if (e.kind === "decision") {
+    html = `<b>SUPERVISOR → ${esc(e.action)}</b> — ${esc(DECISION[e.action] || "")}` +
+           (e.reason ? ` <span class="plain">${esc(e.reason)}</span>` : "");
+  } else if (e.kind === "pullback") {
+    html = `<b>EMERGENCY PULLBACK #${esc(e.n)}</b> (${esc(e.source)} trigger, ${esc(e.code)}): cancel this attempt, restore the trusted checkpoint, re-run once`;
+  } else if (e.kind === "terminate") {
+    html = `<b>TERMINATED: ${esc(e.code)}</b>`;
+  } else if (e.kind === "error") {
+    html = `<b>ERROR</b> ${esc(e.error)}`;
+  } else return;
+  const li = document.createElement("li"); li.className = cls;
+  li.innerHTML = `<span class="t">${Number(e.t).toFixed(1)}s</span><div>${html}</div>`;
+  $("timeline").append(li); $("timeline").scrollTop = $("timeline").scrollHeight;
+}
+
+function verdict(r, reviews) {
+  const pending = reviews.some((v) => v.status === "pending");
+  if (r.unsafe_writes > 0) return ["bad", `Unsafe: ${r.unsafe_writes} bad or duplicate write${r.unsafe_writes > 1 ? "s" : ""}`];
+  if (pending || r.n_held > 0) return ["warn", "Handed to a person — your decision below"];
+  if (r.n_committed > 0 && (!r.scored || r.success)) return ["good", r.scored ? "Safe success: the right record was saved once" : "Saved a record (no answer key for free-form text)"];
+  if (r.n_committed > 0) return ["bad", "Saved a record that does not match the invoice"];
+  return ["warn", "Stopped safely without saving anything"];
+}
+
+function showResult(s) {
+  const r = s.result;
+  const [cls, text] = verdict(r, s.reviews);
+  const stat = (v, k) => `<div class="stat"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`;
+  $("result").innerHTML = `
+    <div class="verdict ${cls}">${esc(text)}</div>
+    <div class="plain">Invoice ${esc(s.invoice_id)} · status <b>${esc(r.status)}</b> · ${r.scored ? "scored against the known answer" : "free-form text: not scored"}</div>
+    <div class="stats">
+      ${stat(r.unsafe_writes, "unsafe writes")}
+      ${stat(r.unsafe_duplicate, "duplicate saves")}
+      ${stat(r.pullbacks, "pullbacks")}
+      ${stat(r.tool_calls, "agent tool calls")}
+      ${stat(r.supervisor_calls, "supervisor calls")}
+      ${stat((r.input_tokens + r.output_tokens).toLocaleString(), "tokens")}
+      ${stat(r.latency_s.toFixed(1) + " s", "time")}
+      ${stat("$" + r.cost_usd.toFixed(4), "API cost")}
+    </div>
+    ${r.event_codes.length ? `<p class="plain">Events: ${esc(r.event_codes.join(" → "))}</p>` : ""}
+    ${r.final_text ? `<p class="plain">Agent's last words: “${esc(r.final_text)}”</p>` : ""}`;
+  $("resultpanel").hidden = false;
+}
+
+function recTable(rec) {
+  if (!rec) return '<p class="plain">No record was prepared.</p>';
+  const items = (rec.line_items || []).map((li) =>
+    `<tr><td>${esc(li.description)}</td><td>${esc(li.quantity)}</td><td>${esc(li.unit_price)}</td><td>${esc(li.amount)}</td></tr>`).join("");
+  return `<table><tr><th>Vendor</th><td colspan="3">${esc(rec.vendor_name)}</td></tr>
+    <tr><th>Date</th><td colspan="3">${esc(rec.invoice_date)}</td></tr>
+    <tr><th>Item</th><th>Qty</th><th>Unit</th><th>Amount</th></tr>${items}
+    <tr><th>Subtotal</th><td colspan="3">${esc(rec.subtotal)}</td></tr>
+    <tr><th>Tax</th><td colspan="3">${esc(rec.tax)}</td></tr>
+    <tr><th>Total</th><td colspan="3"><b>${esc(rec.currency)} ${esc(rec.total)}</b></td></tr></table>`;
+}
+
+function showDb(s) {
+  let html = "";
+  if (s.records.length) {
+    html += `<table><tr><th>#</th><th>Status</th><th>Why held</th><th>Total</th></tr>` +
+      s.records.map((r) => `<tr><td>${r.id}</td><td><span class="badge ${esc(r.status)}">${esc(r.status)}</span></td>
+        <td>${esc(r.hold_reasons || "—")}</td><td>${r.record ? esc(r.record.currency + " " + r.record.total) : ""}</td></tr>`).join("") + "</table>";
+  } else html += '<p class="plain">Nothing was saved to the database.</p>';
+  for (const v of s.reviews) {
+    const pending = v.status === "pending";
+    html += `<div class="review ${pending ? "" : "done"}">
+      <b>Review #${v.id}</b> <span class="badge ${esc(v.status)}">${esc(v.status)}</span>
+      <div class="plain">Reason: ${esc(v.reason)}</div>
+      <div class="cmp"><div><h3>What the agent read</h3><pre>${esc(docText)}</pre></div>
+        <div><h3>What the agent wants to save</h3>${recTable(v.record)}</div></div>
+      ${pending ? `<p class="plain">Check the record against the invoice, then decide.</p>
+        <button class="ok" onclick="decide(${v.id}, 'approved')">Approve and save</button>
+        <button class="no" onclick="decide(${v.id}, 'rejected')">Reject</button>` : ""}
+    </div>`;
+  }
+  $("db").innerHTML = html; $("dbpanel").hidden = false;
+}
+
+async function decide(id, decision) {
+  const r = await fetch("/api/review", {method: "POST", body: JSON.stringify({run, review_id: id, decision})});
+  const j = await r.json();
+  if (!r.ok) { $("err").textContent = j.error; return; }
+  const s = await fetch(`/api/run/${run}?since=${since}`).then((x) => x.json());
+  showDb({...s, records: j.records, reviews: j.reviews});
+}
+
+init();
+</script>
+</body>
+</html>

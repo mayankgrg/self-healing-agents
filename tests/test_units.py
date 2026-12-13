@@ -52,7 +52,8 @@ def test_matrix_counts_match_proposal(cfg):
     counts = {e: len(build_runs(cfg, e)) for e in cfg["experiments"]}
     assert counts == {"core": 1800, "trigger_source": 180, "ablation_no_llm_repair": 300,
                       "ablation_b_detectors": 150, "mcp_overhead": 150,
-                      "ablation_guardrails": 600, "checkpoint_drift": 150}
+                      "ablation_guardrails": 600, "checkpoint_drift": 150,
+                      "same_version_2x2": 400, "sampling_replication": 100}
     assert len(build_runs(cfg, "all")) == 3330
 
 
