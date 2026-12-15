@@ -141,10 +141,10 @@ Three guardrails apply to writes. A \emph{validation token}, an HMAC issued by t
 \textbf{A} gives the agent one attempt per call with no supervisor recovery (the model may still retry on its own). \textbf{B} retries any error up to three times, independent of type, which is the common default. \textbf{C} is the full package: detectors, typed recovery, LLM re-prompts, guardrails and supervisor-triggered pullback. Because C bundles several parts, the core comparison estimates the effect of the package; Section~\ref{sec:results} separates the parts with ablations.
 
 \subsection{TA feedback and how it was addressed}\label{sec:feedback}
-The TA's suggestions from the proposal discussion are the changes between the first and the revised proposal. Table~\ref{tab:feedback} lists each one with what was done about it.
+The proposal was revised to take in the TA's suggestions from the proposal discussion. Table~\ref{tab:feedback} lists them and how the final system addresses each.
 
 \begin{table}[t]
-\caption{TA feedback (first to revised proposal) and how the final system addresses it.}
+\caption{TA suggestions and how the final system addresses them.}
 \label{tab:feedback}
 \centering\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\columnwidth}>{\raggedright\arraybackslash}p{0.51\columnwidth}@{}}
@@ -158,7 +158,7 @@ Add write guardrails and human escalation, and measure them & Token, idempotency
 Report detector labels, trigger delay and escalation rate, with paired tests & Confusion matrix, delay, hold and escalation rates, McNemar \\
 Ablate LLM repair and B with C's detectors; measure MCP overhead & All three run (Section~\ref{sec:results}) \\
 State the oracle reviewer and synthetic faults as risks & Results also given without the reviewer; real-receipt replication; limitations \\
-Stretch goals: MCP elicitation, multi-step correction, web UI & Web UI built; the other two were not \\
+Stretch goal: prompt the reviewer through MCP elicitation & Not built; review uses the command line and web page \\
 \bottomrule
 \end{tabular}
 \end{table}

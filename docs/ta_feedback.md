@@ -1,6 +1,6 @@
 # TA feedback and how it was addressed
 
-The TA's suggestions from the proposal discussion are the changes between the first and the revised proposal.
+Suggestions from the TA at the proposal discussion, and how the final system addresses each.
 
 | Suggestion | What was done |
 |---|---|
@@ -11,4 +11,4 @@ The TA's suggestions from the proposal discussion are the changes between the fi
 | Report detector labels, trigger delay, escalation rate; paired tests | `results/main/summary/summary.md` |
 | Ablate LLM repair and B with C's detectors; measure MCP overhead | `ablation_no_llm_repair`, `ablation_b_detectors`, `mcp_overhead` |
 | State the oracle reviewer and synthetic faults as risks | Results also reported without the reviewer; real-receipt replication; limitations |
-| Stretch goals: MCP elicitation, multi-step correction, web UI | Web UI built (`make ui`); elicitation and multi-step correction not built |
+| Stretch goal: prompt the reviewer through MCP elicitation | Not built; review uses the CLI (`make review`) and web page (`make ui`) |
