@@ -107,6 +107,11 @@ def main() -> None:
             "tool_calls", "input_tokens", "output_tokens", "latency_s"]
     console.print(Panel(json.dumps({k: row[k] for k in keys}, indent=2), title="Run result"))
     (out / "demo_result.json").write_text(json.dumps(row, indent=2, default=str))
+    if row["status"] == "llm_error":
+        console.print(Panel(f"{row.get('error')}\n\nThe model API could not be used. Check the network and "
+                            "ANTHROPIC_API_KEY, or run the offline rehearsal: make demo-mock",
+                            title="Model API error", style="bold red"))
+        raise SystemExit(1)
 
     if a.review:
         from selfheal import review_cli

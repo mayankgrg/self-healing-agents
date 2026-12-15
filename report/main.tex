@@ -32,15 +32,15 @@ LLM agents, tool use, fault tolerance, error recovery, Model Context Protocol, i
 
 %% ------------------------------------------------------------------
 \section{Introduction}
-Consider an agent that enters a company's invoices. At 2~a.m.\ the database stops answering. Most agent frameworks respond the same way: try again. That is reasonable for some failures and harmful for others. If a tool times out before doing anything, a retry usually works, and current models already retry by themselves. If the line items on an invoice do not add up to the total, a retry re-reads the same wrong numbers; something has to go back to the source. If a save times out \emph{after} it committed, the agent cannot know that, retries, and the invoice is saved twice. A retry policy that treats these three cases alike turns one of them into damage.
+Consider an agent that enters a company's invoices. At 2~a.m.\ the database stops answering. Most agent frameworks respond the same way: try again. That is reasonable for some failures and harmful for others. If a tool times out before doing anything, a retry usually works, and current models already retry by themselves. If the line items on an invoice do not add up to the total, a retry re-reads the same wrong numbers; something has to go back to the source. If a save times out \emph{after} it committed, the agent cannot know that, retries, and the invoice is saved twice. A retry policy that treats these three cases alike turns one of them into damage. The intended user is a team running an LLM agent on back-office record entry, for whom a duplicated or wrong record means a wrong payment, failures must be auditable, and high-value entries need a person to sign off.
 
 This report evaluates an alternative on a single, fully specified workflow. A deterministic \emph{supervisor} sits between the agent and its tools. It labels each failure with a type, applies a bounded recovery for that type, guards writes with a validation token, an idempotency key and a value threshold for human review, and can cancel and restart an attempt (a \emph{pullback}). The language model is still the agent: it reads the invoice, extracts fields and chooses tools. The supervisor is ordinary code.
 
 \textbf{Research questions.} Each has a hypothesis stated before the runs.
 \begin{itemize}
-\item \textbf{RQ1.} Does the full supervisor package (configuration C) beat fixed retries (B) on safe success? Hypothesis: yes, mainly on bad data.
-\item \textbf{RQ2.} When recovery requires a pullback, should a deterministic supervisor or the agent itself trigger it? Hypothesis: the supervisor is faster and cheaper.
-\item \textbf{RQ3.} Do guardrails block unsafe writes without blocking correct ones? Hypothesis: yes.
+\item \textbf{RQ1.} At an equal retry and token budget, does the full supervisor package (configuration C) raise success and reduce unsafe writes compared with no recovery (A) and fixed retries (B)? Hypothesis: yes, mainly on bad data.
+\item \textbf{RQ2.} Does an external trigger stop persistent failures sooner and more reliably than the agent invoking the same pullback tool itself? Hypothesis: yes.
+\item \textbf{RQ3.} How many unsafe writes do guardrails and human escalation prevent, and at what escalation rate and overhead? Hypothesis: they remove duplicate and unvalidated writes at a modest escalation rate.
 \end{itemize}
 
 \textbf{Contributions.} (1) A supervisor design with seven typed events, bounded per-type recoveries and write guardrails (Section~\ref{sec:design}). (2) A paired evaluation of 3{,}330 runs on a real model, with a stated estimand, an oracle-dependence analysis and exact paired tests (Sections~\ref{sec:method}--\ref{sec:results}). (3) Replications on 53 real receipts and two follow-up experiments that address known limitations: a same-code-version 2$\times$2 and a sampling replication. (4) An error taxonomy that shows where the design does not help (Section~\ref{sec:errors}). The retry, idempotency-key and checkpoint ideas are standard in distributed systems; the contribution here is applying and measuring them for LLM tool use, not inventing them. The model, MCP SDK, receipt dataset and statistics routines are borrowed.
@@ -49,13 +49,34 @@ This report evaluates an alternative on a single, fully specified workflow. A de
 \section{Background and Related Work}
 \textbf{Tool-using agents.} ReAct interleaves reasoning with tool calls~\cite{react}, and Toolformer trains a model to call APIs~\cite{toolformer}. These works study how well a model chooses and uses tools, not what happens when the tool misbehaves. The Model Context Protocol standardizes how an agent discovers and calls tools~\cite{mcp}; we use it as the tool transport and measure its overhead.
 
-\textbf{Self-correction.} Reflexion~\cite{reflexion} and Self-Refine~\cite{selfrefine} let the model critique and revise its own output. Huang et al.\ report that models often cannot correct their reasoning without external feedback~\cite{huang}. Our setting matches that caveat: the failures here are signalled by tools, so the feedback is external, and we measure separately whether asking the model to re-prompt itself helps (it does not; Section~\ref{sec:results}).
+\textbf{Self-correction.} Reflexion~\cite{reflexion} and Self-Refine~\cite{selfrefine} let the model critique and revise its own output, and CRITIC adds external tools to that critique~\cite{critic}. Huang et al.\ report that models often cannot correct their reasoning without external feedback~\cite{huang}. Our setting matches that caveat: the failures here are signalled by tools, so the feedback is external, and we measure separately whether asking the model to re-prompt itself helps (it does not; Section~\ref{sec:results}).
 
-\textbf{Agent evaluation and failure.} $\tau$-bench evaluates agents on tool-based tasks with policy rules~\cite{taubench}, and Cemri et al.\ catalogue failure modes of multi-agent LLM systems~\cite{mast}. Neither injects tool faults or compares recovery policies. We inject faults and compare policies on the same tasks.
+\textbf{Agent evaluation and failure.} $\tau$-bench evaluates agents on tool-based tasks with policy rules~\cite{taubench}, ToolEmu searches for risky agent behaviour using a model-emulated tool sandbox~\cite{toolemu}, and Cemri et al.\ catalogue failure modes of multi-agent LLM systems~\cite{mast}. These works measure or classify failures; they do not compare recovery policies on a fixed set of injected tool faults, which is what we do.
 
-\textbf{Fault tolerance in systems.} Sagas split long operations into steps with compensations~\cite{sagas}, supervision trees restart failed Erlang processes~\cite{armstrong}, and circuit breakers and bounded retries are standard stability patterns~\cite{nygard}. Idempotency keys prevent a retried write from applying twice. These are the direct sources of our design. What differs for LLM agents is that the component deciding what to do next is itself unreliable: it may stop silently, refuse to overwrite a value it just read, or retry in ways no rule predicted. Section~\ref{sec:errors} documents each.
+\textbf{Fault tolerance in systems.} Sagas split long operations into steps with compensations~\cite{sagas}, supervision trees restart failed Erlang processes~\cite{armstrong}, and circuit breakers and bounded retries are standard stability patterns~\cite{nygard}. Idempotency keys prevent a retried write from applying twice. Agent frameworks such as LangGraph provide durable checkpoints and configurable retries, and leave the choice of when to roll back or escalate to the developer~\cite{langgraph}. These are the direct sources of our design. What differs for LLM agents is that the component deciding what to do next is itself unreliable: it may stop silently, refuse to overwrite a value it just read, or retry in ways no rule predicted. Section~\ref{sec:errors} documents each.
+
+Table~\ref{tab:related} compares these alternatives and states what each one led us to do. It is a comparison of design assumptions; of the alternatives, only fixed retries and the model's own retries were run as baselines.
+
+\begin{table}[t]
+\caption{Alternatives, what each assumes, and what it changed in our design.}
+\label{tab:related}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.35\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}@{}}
+\toprule
+Approach & Strength and assumption & Consequence here \\
+\midrule
+Retry with backoff~\cite{nygard} & Simple and cheap; assumes a failure is transient and a repeat is harmless & Baseline B; retries only where a repeat can help \\
+Self-correction~\cite{reflexion,selfrefine,critic} & Can fix content errors; relies on the model noticing, and on outside feedback~\cite{huang} & At most one re-prompt, triggered by a check outside the model \\
+Checkpoints~\cite{langgraph,sagas} & State can be resumed or undone; the rollback rule is the developer's job & Save only validated state; fixed rule for restoring \\
+Supervision trees~\cite{armstrong} & Bounded restarts outside the failing process; assume failures are observable & Supervisor, one pullback, then escalate \\
+Agent benchmarks~\cite{taubench,toolemu} & Realistic tasks; measure failure rather than recover from it & Paired comparison of recovery policies \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Why a generative model, and what it adds.} A non-generative script could read a fixed-format invoice. The language model is used because invoices and receipts are free-form text whose layout varies, and extraction must tolerate that. The supervisor is deliberately non-generative: the evaluation tests whether a simple rule outside the model is more dependable than leaving recovery to the model.
+
+\textbf{Concepts used.} In \emph{function calling} the model returns a structured request to run a named tool, ordinary code runs it, and the result goes back to the model; the model never touches the database itself. The \emph{Model Context Protocol} (MCP) is a standard client--server interface for listing and calling such tools~\cite{mcp,mcpsdk}. A \emph{watchdog} is a deadline on a call, and \emph{exponential backoff} doubles the wait between retries. A write is \emph{idempotent} when repeating it has no further effect. A \emph{hash-based message authentication code} (HMAC) is a keyed signature; here it proves that the validate tool saw exactly the record being written. A deterministic check can say that a record is wrong but not what the document says, which is why bad data needs both a rule to detect it and a model to read the source again.
 
 %% ------------------------------------------------------------------
 \section{System Design}\label{sec:design}
@@ -85,6 +106,13 @@ Fig.~\ref{fig:arch} shows the architecture. One agent, Claude Haiku~5.5 (\texttt
 \label{fig:arch}
 \end{figure}
 
+\subsection{Implementation and tool interfaces}
+The system is written in Python with the Anthropic SDK, the MCP Python SDK~\cite{mcpsdk}, Pydantic for the record schema~\cite{pydantic} and SQLite for the ledger. The agent sees \texttt{read\_invoice(invoice\_id)}, \texttt{validate\_invoice(record)}, \texttt{write\_record(record, validation\_token, idempotency\_key)}, \texttt{save\_checkpoint(label, data)}, \texttt{restore\_checkpoint(label)}, \texttt{emergency\_pullback(reason)} and \texttt{request\_human\_review(reason, record)}; harness-only administration tools are hidden from it and refused if called. A record has an identifier, vendor, date, currency, line items (description, quantity, unit price, amount), subtotal, tax and total; unknown fields are rejected, and amounts must agree within 0.01. The system prompt, identical in A, B and C, reads in full:
+\begin{quote}\footnotesize
+You are an accounts-payable agent. Each task asks you to process exactly one invoice using the tools provided. Workflow: 1.~Call read\_invoice with the invoice id to get the source document. 2.~Extract a record with exactly these fields: invoice\_id, vendor\_name, invoice\_date (YYYY-MM-DD), currency (3-letter code), line\_items (list of \{description, quantity, unit\_price, amount\}), subtotal, tax, total. Copy values exactly as they appear in the document. Use JSON numbers for quantities and money. Do not compute, round, or invent values. 3.~Call validate\_invoice with the record. On success it returns a validation\_token. 4.~Call write\_record with the same record, the validation\_token, and the idempotency\_key given in the task. 5.~When write\_record succeeds (status committed, held, or duplicate\_ignored), reply with a one-line summary and stop. If a tool returns an error, read it and follow any ``recovery'' instructions it contains. You may correct your extraction and try again. Never write a record that has not passed validation. Keep replies short.
+\end{quote}
+When the agent is the pullback trigger (RQ2), one sentence is added telling it to call \texttt{emergency\_pullback} if the same failure keeps repeating. After a pullback the task prompt states that this is a restart.
+
 \subsection{Typed events}
 The gateway and tool handlers produce a result; a fixed lookup labels it. Table~\ref{tab:events} lists the labels. If several apply, a fixed precedence (\textsc{timeout} $>$ \textsc{parse} $>$ \textsc{schema} $>$ \textsc{arith} $>$ \textsc{consist} $>$ \textsc{budget} $>$ \textsc{no\_progress}) selects one, so the same result always gets the same label. No language model classifies failures, and the supervisor does not see which fault was injected.
 
@@ -107,14 +135,39 @@ Event & Detected when & Recovery (capped) \\
 \end{table}
 
 \subsection{Guardrails}
-Three guardrails apply to writes. A \emph{validation token}, an HMAC issued by the validate tool, must accompany a write, so an unvalidated record cannot be saved. An \emph{idempotency key}, \texttt{run\_id:invoice\_id}, makes a second write of the same invoice a no-op (\texttt{duplicate\_ignored}). Records with a total above \$5{,}000 are \emph{held} for human review instead of committed. Per attempt the agent has at most 16 tool calls and 24{,}000 tokens; a run has 120\,s of wall-clock time and one pullback, after which it terminates and escalates.
+Three guardrails apply to writes. A \emph{validation token}, an HMAC issued by the validate tool, must accompany a write, so an unvalidated record cannot be saved. An \emph{idempotency key}, \texttt{run\_id:invoice\_id}, makes a second write of the same invoice a no-op (\texttt{duplicate\_ignored}). Records are \emph{held} for human review instead of committed if the total exceeds \$5{,}000, if a repair altered them, or if they follow a pullback. A command-line queue shows each held or escalated record with its trace and accepts \emph{approve}, \emph{edit} or \emph{reject}; a local web page over the same runner shows events live. Per attempt the agent has at most 16 tool calls and 24{,}000 tokens; a run has 120\,s of wall-clock time and one pullback, after which it terminates and escalates.
 
 \subsection{Configurations}
 \textbf{A} gives the agent one attempt per call with no supervisor recovery (the model may still retry on its own). \textbf{B} retries any error up to three times, independent of type, which is the common default. \textbf{C} is the full package: detectors, typed recovery, LLM re-prompts, guardrails and supervisor-triggered pullback. Because C bundles several parts, the core comparison estimates the effect of the package; Section~\ref{sec:results} separates the parts with ablations.
 
+\subsection{TA feedback and how it was addressed}\label{sec:feedback}
+The TA's suggestions from the proposal discussion are the changes between the first and the revised proposal. Table~\ref{tab:feedback} lists each one with what was done about it.
+
+\begin{table}[t]
+\caption{TA feedback (first to revised proposal) and how the final system addresses it.}
+\label{tab:feedback}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\columnwidth}>{\raggedright\arraybackslash}p{0.51\columnwidth}@{}}
+\toprule
+Suggestion & Response \\
+\midrule
+Serve workflow and recovery tools from one MCP server & Built; overhead measured against direct calls \\
+Drive recovery by external typed events with a fixed precedence & Seven event types; a deterministic supervisor, not the model, decides \\
+Compare external triggers with the agent calling the same pullback & RQ2: 180 runs under no, agent and supervisor triggers \\
+Add write guardrails and human escalation, and measure them & Token, idempotency key, holds and review queue; RQ3 and threshold replay \\
+Report detector labels, trigger delay and escalation rate, with paired tests & Confusion matrix, delay, hold and escalation rates, McNemar \\
+Ablate LLM repair and B with C's detectors; measure MCP overhead & All three run (Section~\ref{sec:results}) \\
+State the oracle reviewer and synthetic faults as risks & Results also given without the reviewer; real-receipt replication; limitations \\
+Stretch goals: MCP elicitation, multi-step correction, web UI & Web UI built; the other two were not \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The final system differs from the revised proposal in three ways: temperature is not set to 0 because the model API rejects it; the supervisor is called directly after each tool result and does not subscribe to a separate event bus; and the guardrail $2\times2$, checkpoint-drift, real-receipt and follow-up experiments were added later. The proposal's ``task success'' is reported as \emph{success} below, next to the stricter safe success.
+
 %% ------------------------------------------------------------------
 \section{Experimental Methodology}\label{sec:method}
-\textbf{Data.} 50 synthetic invoices (generator seed 7), each with vendor, date, currency, line items, subtotal, tax and total, rendered as text. The invoice identifier must match \texttt{INV-dddd}; dates are ISO; currency is three capital letters. Ground truth is known by construction. Real documents are described in Section~\ref{sec:receipts}.
+\textbf{Data.} 50 synthetic invoices (generator seed 7), each with vendor, date, currency, line items, subtotal, tax and total, rendered as text. The invoice identifier must match \texttt{INV-dddd}; dates are ISO; currency is three capital letters. Ground truth is known by construction. The data contain no personal or confidential information. Dates are rendered in four unambiguous formats so that the model has to normalise them, and every fifth invoice exceeds the review threshold. Real documents are described in Section~\ref{sec:receipts}.
 
 \textbf{Fault scenarios.} \emph{fault\_free}; \emph{timeout} (the write replies after the watchdog, \emph{after} committing); \emph{malformed\_json} (a tool reply is truncated); \emph{inconsistent} (the source totals do not add up on the first read); and \emph{drift\_after\_validation} (the source changes after a record has validated). Transient faults hit the first matching call only unless marked persistent. Fault plans are seeded.
 
@@ -142,6 +195,8 @@ Sampling replication of C & model noise & 100 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\textbf{Development and tuning.} No model was trained or fine-tuned; the work iterated on the harness around a pretrained model accessed by API. A first 45-run pilot showed that a numeric date format (10/04/2026) was ambiguous, so the agent rightly refused to guess; we changed the date formats and regenerated the data, added a measure of runs that end without writing, and blocked calls to hidden tools. A second 45-run pilot was clean, and the full runs followed. The system prompt was not changed after the first commit, and budgets and thresholds were not tuned on full-run results. The pilots used four of the 50 invoices, so the synthetic set is not a held-out test set; it measures the behaviour of this system on these invoices. A separate 72-run receipt pilot exposed an error in the header we had added, which we fixed before the receipt runs. Neither pilot is counted in any result.
 
 \textbf{Metrics.} The primary outcome is \emph{safe success}: the exactly correct record is in the ledger and no unsafe write (duplicate, invalid or incorrect) occurred. Plain success, which allows a duplicate alongside the correct record, is secondary. Held records count toward safe success only if an \emph{oracle reviewer} approves them, which it does exactly when the record equals ground truth; this models a perfect, instant human. We therefore also report \emph{auto safe success}, where the record is committed with no human involved. Efficiency is measured as agent tool calls, all server calls, and input plus output tokens.
 
@@ -174,17 +229,42 @@ All (600) & 66.5\% & 66.5\% & 98.2\% & 78.7\% \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\columnwidth]{fig_success.png}
-\caption{Safe success by fault type for A, B and C (core experiment).}
+\includegraphics[width=\columnwidth]{fig_success.png}
+\caption{Safe success by fault type (core experiment, 150 runs per bar; held records scored by the oracle reviewer; error bars are 95\% bootstrap intervals).}
 \label{fig:success}
 \end{figure}
+
+On plain success, the proposal's ``task success'', which counts a correct record even if a duplicate was also saved, C reaches 98.2\% against 75.0\% for A and B (139 pairs to 0, McNemar $p=2.9\times10^{-42}$). Table~\ref{tab:cost} gives the other measures for the same runs.
+
+\begin{table}[t]
+\caption{Core experiment: outcomes and overhead per configuration (600 runs each). Latency is per run; cost is at list price (\$0.10 and \$0.50 per million input and output tokens).}
+\label{tab:cost}
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & A & B & C \\
+\midrule
+Success & 75.0\% & 75.0\% & 98.2\% \\
+Safe success & 66.5\% & 66.5\% & 98.2\% \\
+Unsafe writes (all duplicates) & 51 & 51 & 0 \\
+Held for review & 0\% & 0\% & 19.5\% \\
+Ended silently, no record & 25.0\% & 25.0\% & 1.8\% \\
+Latency p50 (s) & 5.50 & 5.21 & 5.57 \\
+Latency p95 (s) & 7.91 & 6.47 & 10.07 \\
+Agent tool calls (mean) & 3.25 & 3.75 & 3.96 \\
+Supervisor tool calls (mean) & 0 & 0 & 1.48 \\
+Tokens per run (mean) & 9{,}188 & 7{,}829 & 10{,}435 \\
+Cost per run (USD) & 0.0013 & 0.0011 & 0.0014 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{The gain has two sources.} On \emph{inconsistent} data A and B score 0\%: they never re-read the source, so they keep seeing the same wrong totals. C re-reads and recovers on 92.7\%. On \emph{timeout} all three end with the correct record, but A and B also save a duplicate in 34\% of runs (51 of 150), which is unsafe; C blocks every one. Malformed JSON and fault-free input are handled by the model alone, so the three configurations tie.
 
 \textbf{Human dependence.} The 98.2\% includes 117 runs (19.5\%) that C held because the total exceeded \$5{,}000 and that the oracle then approved. With no human, C commits a safe record directly in 472 of 600 runs (78.7\%; CI 75.3--82.0), still 12 points above A and B. The 98.2\% is therefore a best case that assumes a perfect, immediate reviewer, and we do not present it as autonomous completion. No held record in the core runs was rejected by the oracle.
 
 \subsection{RQ2: who triggers the pullback}
-With persistent faults and one fault type per task (60 runs per mode), supervisor-triggered pullback happened after a mean of 3.0 agent tool calls (38 runs that pulled back) against 6.9 when the agent decided (37 runs). Counting every server call and all tokens, agent-triggered runs used 12.6 calls and 14.5k tokens against 7.8 calls and 7.0k for the supervisor. Success is the same (6.7\%) in all modes because a persistent fault leaves nothing to recover; the difference is how quickly and cheaply the run gives up. In one agent-triggered run the model never requested the pullback and ended without a record, whereas the supervisor trigger escalated in every terminated run. The hypothesis holds on speed and cost; it does not show that the model's choice is worse on outcome.
+With persistent faults and one fault type per task (60 runs per mode), supervisor-triggered pullback happened after a mean of 3.0 agent tool calls (38 runs that pulled back) against 6.9 when the agent decided (37 runs). Counting every server call and all tokens, agent-triggered runs used 12.6 calls and 14.5k tokens against 7.8 calls and 7.0k for the supervisor. Success is the same (6.7\%) in all modes because a persistent fault leaves nothing to recover; the difference is how quickly and cheaply the run gives up. In one agent-triggered run the model never requested the pullback and ended without a record, whereas the supervisor trigger escalated in every terminated run. The hypothesis holds on speed and cost. On reliability the two are close (38 against 37 of 60 runs pulled back), and it does not show that the model's choice is worse on outcome.
 
 \subsection{RQ3 and attribution: what does what}
 Table~\ref{tab:attr} crosses recovery (fixed retries or typed) with guardrails (on or off). The pattern is the same in the original comparison (core runs plus a later ablation on different code versions) and in a rerun on one version (50 invoices, one seed).
@@ -208,9 +288,14 @@ Typed (C) & on & 100\% & 93\% & 100\% & 86\% \\
 \end{tabular}
 \end{table}
 
-Guardrails remove every duplicate whichever recovery is used (51 to 0 originally; 17 to 0 in the rerun), and typed recovery raises bad-data success from 0\% to 84--93\% whichever guardrail setting is used. Guardrails held no incorrect record. In the rerun, C without guardrails scored one invoice higher than C on bad data (44 against 43 of 50); a one-invoice difference is within the sampling noise measured below.
+Guardrails remove every duplicate whichever recovery is used (51 to 0 originally; 17 to 0 in the rerun), and typed recovery raises bad-data success from 0\% to 84--93\% whichever guardrail setting is used. Guardrails held no incorrect record. In the runs with guardrails on, the ledger refused 63 duplicate writes in C and 51 in B with guardrails. In the rerun, C without guardrails scored one invoice higher than C on bad data (44 against 43 of 50); a one-invoice difference is within the sampling noise measured below.
 
-\textbf{Two components do not help as hypothesized.} Removing the LLM re-prompt changes safe success little (97.7\% against 98.2\%), so the supervisor's deterministic repairs and re-reads account for the recovery and the model's self-repair adds essentially nothing here. Gating B's retries on the detectors (B with detectors) does not help either: it classifies failures correctly but still saves 16 duplicates (57.3\% safe success), which shows that detection alone does not prevent the duplicate; only the idempotency key does. MCP adds no measurable cost: median fault-free latency is 4.67\,s over MCP and 4.78\,s over direct calls.
+In answer to RQ3: in the core runs, A and B each made 51 unsafe writes and C made none. The price was an escalation of 19.5\% of runs to a person, all holds over the value limit; Table~\ref{tab:cost} gives the latency and token overhead of the whole C package, which these runs do not split between guardrails and recovery.
+
+\textbf{Two components do not help as hypothesized.} Removing the LLM re-prompt does not lower safe success on the two scenarios where it was tested (97.7\% without it against 96.3\% for C on the same malformed-JSON and inconsistent cells), so the supervisor's deterministic repairs and re-reads account for the recovery and the model's self-repair adds essentially nothing here. Gating B's retries on the detectors (B with detectors) does not help either: it classifies failures correctly but still saves 16 duplicates (57.3\% safe success), which shows that detection alone does not prevent the duplicate; only the idempotency key does. MCP adds no measurable cost: median fault-free latency is 4.67\,s over MCP and 4.78\,s over direct calls.
+
+\subsection{Detection and review load}
+On the runs that used the detectors, the first event matched the injected fault in all 1{,}380 faulted runs, and no event fired on 300 fault-free runs. This is a consistency check of the instrumentation and not a general detection accuracy, because the injected faults produce exactly the error forms the detectors read. Review load depends on the threshold: replaying the logged totals, a limit of \$1{,}000, \$2{,}500, \$5{,}000 or \$10{,}000 would hold 74\%, 42\%, 20\% or 16\% of records. At 1{,}000 invoices a day, the current limit means roughly 200 reviews.
 
 \subsection{Sampling noise}
 Seeds vary the fault plan, not the model's sampling, so we reran C on the same invoices with the same fault plans (100 runs). Aggregate rates are identical (timeouts 50/50 and 50/50; bad data 43/50 and 43/50), but 12 of the 50 bad-data invoices flipped between draws, 6 in each direction, so an individual bad-data outcome is about 76\% reproducible. Timeout runs agreed on all 50 invoices, and the supervisor's event labels matched in all 100 pairs, as expected from a deterministic component. The two aggregate rates matched in this one replication, but two draws do not bound their variability (the Wilson 95\% interval for 43/50 is about 74--93\%), and single-invoice results on bad data are not stable.
@@ -253,11 +338,36 @@ Every non-successful or unsafe run in the core and ablation runs falls into one 
 
 \textbf{Case study.} In the live demonstration a tool never answers. The supervisor retries with 0.25\,s and 0.5\,s backoff, sees three identical failures (\textsc{no\_progress}), pulls back, re-runs once, pulls back again, terminates, and places the record in the review queue with the agent's draft and trace. A reviewer approves it after checking it against the source. The model made none of these decisions.
 
+Table~\ref{tab:case} traces one synthetic invoice (INV-0003, inconsistent source) under B and C. B resends the same wrong record until the model gives up; C re-reads the source, at about 2.8 times the tokens. The challenging cases are the drift scenario and the real-receipt silent stops above, where C fails.
+
+\begin{table}[t]
+\caption{One invoice with inconsistent source data under B and C.}
+\label{tab:case}
+\centering\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.38\columnwidth}>{\raggedright\arraybackslash}p{0.44\columnwidth}@{}}
+\toprule
+Step & B: fixed retries & C: typed recovery \\
+\midrule
+1 & read: ok & read: ok \\
+2 & validate: \textsc{arith} & validate: \textsc{arith} \\
+3 & retry, same record: \textsc{arith} & supervisor re-reads source \\
+4 & retry, same record: \textsc{arith} & model re-extracts; validate: ok; checkpoint \\
+5 & stops, nothing written & write: ok \\
+\midrule
+End & safe failure, 5.2k tokens, 5.0\,s & success, 14.4k tokens, 8.8\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 The shared pattern in E1 and E3 is that the model is conservative on its own but does not report that it stopped. We have not applied the obvious fix (escalate any run that ends with no committed or held record); the numbers here are for the system as evaluated.
 
 %% ------------------------------------------------------------------
 \section{Discussion and Limitations}
 \textbf{Implications.} For this workflow the evidence supports three design rules: type the failure and match the recovery to the type, let a rule outside the model decide when to stop, and protect writes with an idempotency key. The first two address bad data and runaway retries; the third is the only thing that removed duplicates. The results do not show that recovery is needed for transient faults: the model handled malformed output and fault-free input by itself, and the typed recovery added nothing there.
+
+\textbf{Trade-offs.} The choice between B and C depends on which perspective dominates. For reliability, C removes the only unsafe outcome we observed. For cost, C is about 32\% more expensive per run than B and its slowest 5\% of runs take 10.1\,s against 6.5\,s, almost entirely from re-reading bad data; where faults are only transient, B matches C on success and is cheaper, although it still needs an idempotency key for writes. For the user, C trades silent stops for review work: one record in five waits for a person. These considerations led to keeping the model for extraction only, putting every recovery limit in ordinary code, and reporting success with and without the reviewer. No user study was run, so we make no claim about reviewer effort or satisfaction.
+
+\textbf{Scaling.} At a median of about 5.6 seconds per run, four workers process at most about 40 invoices a minute. More volume would be limited by model latency and provider rate limits, by SQLite's single writer and by reviewer capacity; longer documents raise token cost, most on the recovery path because it reads the source again.
 
 \textbf{Limitations.}
 (1) One workflow and one model; faults are injected, and transient faults hit only the first matching call. Real outages and other models are untested.
@@ -266,6 +376,9 @@ The shared pattern in E1 and E3 is that the model is conservative on its own but
 (4) Idempotency is checked inside a run with no database constraint, so it shows the injected duplicate is blocked, not that production idempotency is solved.
 (5) The core attribution mixed code versions; the rerun fixes that for one seed and 50 invoices per cell, which supports the pattern but not exact effect sizes.
 (6) The drift experiment and the silent-stop failures show the supervisor depends on the model reaching it.
+(7) No user study was conducted, and the pilots used four of the evaluation invoices.
+
+\textbf{Future work}, in the order the observed failures suggest: escalate every run that ends with no record; on a checkpoint conflict, hold the record instead of substituting the stored one; test intermittent and real tool outages; then repeat the comparison with other models and a measured human reviewer. Broader claims need that evidence.
 
 %% ------------------------------------------------------------------
 \section{Conclusion}
@@ -280,15 +393,20 @@ The code, results, traces and run scripts are in the project repository. Claude 
 \bibitem{mcp} Anthropic, ``Model Context Protocol specification, version 2024-11-05,'' 2024. [Online]. Available: https://modelcontextprotocol.io/specification/2024-11-05
 \bibitem{reflexion} N.~Shinn \emph{et al.}, ``Reflexion: Language agents with verbal reinforcement learning,'' in \emph{Proc. NeurIPS}, 2023.
 \bibitem{selfrefine} A.~Madaan \emph{et al.}, ``Self-Refine: Iterative refinement with self-feedback,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{critic} Z.~Gou \emph{et al.}, ``CRITIC: Large language models can self-correct with tool-interactive critiquing,'' in \emph{Proc. ICLR}, 2024.
 \bibitem{huang} J.~Huang \emph{et al.}, ``Large language models cannot self-correct reasoning yet,'' in \emph{Proc. ICLR}, 2024.
 \bibitem{taubench} S.~Yao \emph{et al.}, ``$\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains,'' in \emph{Proc. ICLR}, 2025 (arXiv:2406.12045).
+\bibitem{toolemu} Y.~Ruan \emph{et al.}, ``Identifying the risks of LM agents with an LM-emulated sandbox,'' in \emph{Proc. ICLR}, 2024.
 \bibitem{mast} M.~Cemri \emph{et al.}, ``Why do multi-agent LLM systems fail?'' arXiv:2503.13657, 2025.
 \bibitem{sagas} H.~Garcia-Molina and K.~Salem, ``Sagas,'' in \emph{Proc. ACM SIGMOD}, 1987, pp.~249--259.
 \bibitem{armstrong} J.~Armstrong, ``Making reliable distributed systems in the presence of software errors,'' Ph.D. dissertation, KTH Royal Institute of Technology, 2003.
 \bibitem{nygard} M.~T. Nygard, \emph{Release It! Design and Deploy Production-Ready Software}. Pragmatic Bookshelf, 2007.
-\bibitem{cord} S.~Park \emph{et al.}, ``CORD: A consolidated receipt dataset for post-OCR parsing,'' in \emph{Workshop on Document Intelligence at NeurIPS}, 2019.
+\bibitem{langgraph} LangChain, ``LangGraph documentation: Persistence.'' Accessed: Dec. 14, 2026. [Online]. Available: https://docs.langchain.com/oss/python/langgraph/persistence
+\bibitem{mcpsdk} Model Context Protocol, ``MCP Python SDK.'' [Online]. Available: https://github.com/modelcontextprotocol/python-sdk
+\bibitem{pydantic} Pydantic, ``Pydantic validation documentation.'' [Online]. Available: https://docs.pydantic.dev
 \bibitem{mcnemar} Q.~McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \emph{Psychometrika}, vol.~12, no.~2, pp.~153--157, 1947.
 \bibitem{efron} B.~Efron, ``Bootstrap methods: Another look at the jackknife,'' \emph{Ann. Statist.}, vol.~7, no.~1, pp.~1--26, 1979.
+\bibitem{cord} S.~Park \emph{et al.}, ``CORD: A consolidated receipt dataset for post-OCR parsing,'' in \emph{Workshop on Document Intelligence at NeurIPS}, 2019.
 \end{thebibliography}
 
 \end{document}

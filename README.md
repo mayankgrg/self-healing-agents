@@ -52,6 +52,9 @@ $15) stops a run once reached; actual spend is in `<results>/spend.json`.
 ## 2. Setup (one time)
 
 ```bash
+git clone https://github.com/mayankgrg/self-healing-agents.git
+```
+```bash
 cd self-healing-agents
 ```
 ```bash
@@ -77,7 +80,8 @@ make preflight-live
 
 ## 3. Run the experiments
 
-See the plan and cost first:
+See the plan and cost first (the estimate assumes 4,000 tokens per run; measured use was higher, so the
+3,330 runs cost $4.43 rather than the estimated $2.00):
 ```bash
 make dry-run
 ```
@@ -106,6 +110,17 @@ Analyse:
 ```bash
 make analyze
 ```
+The real-receipt experiment (`make receipts` rebuilds the data, which is also committed):
+```bash
+make real
+```
+The two follow-up experiments (same-version 2×2 and sampling replication) run only by name:
+```bash
+uv run python experiments/run_matrix.py --experiment same_version_2x2 --out results/rerun --workers 4 --resume
+```
+```bash
+uv run python experiments/run_matrix.py --experiment sampling_replication --out results/rerun --workers 4 --resume
+```
 Outputs in `results/main/summary/`: `summary.md` (all tables), `metrics_by_*.csv`,
 `detector_confusion.csv`, `trigger_source.csv`, `guardrail_replay.csv`, `success_by_scenario.png`.
 
@@ -123,7 +138,7 @@ Outputs in `results/main/summary/`: `summary.md` (all tables), `metrics_by_*.csv
 
 All settings (budgets, thresholds, policies, run counts) live in [experiments/config.yaml](experiments/config.yaml).
 
-## 4. Live demo (for the presentation)
+## 4. Demo
 
 ```bash
 make demo
@@ -135,6 +150,33 @@ the review queue (approve / edit / reject). Rehearse offline with `make demo-moc
 ```bash
 make review
 ```
+
+**Expected output.** `make demo-mock` needs no key and ends with a result like this:
+```
+"status": "terminated", "success": false, "unsafe_writes": 0, "escalated": true,
+"pullbacks": 2, "trigger_delay_calls": 3, "tool_calls": 8
+```
+`success: false` is the intended outcome: the fault never clears, so the right behaviour is to write nothing
+unsafe and hand the invoice to a person. In the review queue, `a` approves, `e` edits and `r` rejects (see
+the prompt on screen).
+
+A transient fault that typed recovery fixes:
+```bash
+uv run python demo/demo.py --fault inconsistent --transient
+```
+
+**Web page.** The same runner with a browser front end, on this computer only:
+```bash
+make ui
+```
+Open http://127.0.0.1:8765, pick a sample invoice (or paste one), choose a configuration and a fault, and
+press Run. The page shows the tool calls, typed events, supervisor decisions, saved records and review
+queue. Choose the mock provider to use it without a key (synthetic samples only). Uploading a PDF or image
+calls the real model to transcribe it; that upload path has no automated test. Pasted text goes to the
+model as it is, so paste only documents you trust.
+
+**If the demo fails.** A network or key problem prints `Model API error`; run `make demo-mock` instead.
+Each run starts by clearing `results/demo`.
 
 ## 5. Repository map
 
@@ -149,8 +191,14 @@ make review
 | `src/selfheal/llm.py` | Anthropic client, offline MockLLM, spend cap |
 | `src/selfheal/scoring.py` | Success, unsafe writes, trigger delay, detector labels (oracle reviewer) |
 | `src/selfheal/review_cli.py` | Human-review CLI |
+| `src/selfheal/schema.py`, `invoices.py`, `receipts.py`, `prompts.py` | Record schema and checks, data builders, all prompts |
+| `demo/` | CLI demo, web page, sample inputs |
+| `data/` | Synthetic invoices and CORD receipts, with `README.md` |
+| `results/` | Raw results, summaries, figures and trace archives |
+| `report/` | IEEE report (LaTeX source and PDF) |
+| `docs/` | [Architecture and interfaces](docs/architecture.md), [TA feedback](docs/ta_feedback.md), error analysis, real receipts, extra experiments |
 | `experiments/` | Run matrix, config, analysis |
-| `tests/` | Unit + integration (incl. real MCP transport) tests |
+| `tests/` | Unit, integration (incl. real MCP transport) and demo smoke tests; `make test`, offline |
 
 Every run writes a JSONL trace (`results/<dir>/traces/<run_id>.jsonl`) with the fault plan, prompts,
 LLM turns, tool calls, events, decisions, the Git commit and config hash. The loose trace folders are

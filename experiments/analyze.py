@@ -266,23 +266,25 @@ def main() -> None:
 def _fig_success(core: pd.DataFrame, path: Path) -> None:
     scen = ["fault_free", "timeout", "malformed_json", "inconsistent"]
     cfgs = [c for c in ["A", "B", "C"] if c in core["config"].unique()]
-    fig, ax = plt.subplots(figsize=(8, 4))
+    fig, ax = plt.subplots(figsize=(5, 3))  # close to one IEEE column, so the text stays readable in the report
     w = 0.8 / max(1, len(cfgs))
     for i, c in enumerate(cfgs):
         ms, errs = [], [[], []]
         for s in scen:
             m, lo, hi = boot_ci(core[(core["config"] == c) & (core["scenario"] == s)]["safe_success"])
-            ms.append(m)
-            errs[0].append(m - lo)
-            errs[1].append(hi - m)
-        ax.bar(np.arange(len(scen)) + i * w, ms, w, yerr=errs, capsize=3, label=c)
-    ax.set_xticks(np.arange(len(scen)) + w * (len(cfgs) - 1) / 2, scen)
-    ax.set_ylabel("Safe success rate")
-    ax.set_ylim(0, 1.05)
-    ax.set_title("Safe success by scenario (oracle-scored holds; 95% bootstrap CI)")
-    ax.legend(title="config")
+            ms.append(m * 100)
+            errs[0].append((m - lo) * 100)
+            errs[1].append((hi - m) * 100)
+        bars = ax.bar(np.arange(len(scen)) + i * w, ms, w, yerr=errs, capsize=2, label=c,
+                      color=["#9aa0a6", "#e8710a", "#1a56c4"][i % 3])
+        ax.bar_label(bars, labels=["0" if v == 0 else "" for v in ms], fontsize=9)
+    ax.set_xticks(np.arange(len(scen)) + w * (len(cfgs) - 1) / 2,
+                  ["Fault-free", "Timeout", "Malformed\nJSON", "Inconsistent\ndata"])
+    ax.set_ylabel("Safe success (%)")
+    ax.set_ylim(0, 105)
+    ax.legend(title="Configuration", ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False)
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=300)
     plt.close(fig)
 
 
